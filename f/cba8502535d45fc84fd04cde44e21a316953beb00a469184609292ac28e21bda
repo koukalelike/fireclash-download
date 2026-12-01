@@ -1,0 +1,151 @@
+(function () {
+  var APP_VERSION = 1;
+  var BASE = "https://a-l-titize-challenge.ethiodeploy.app";
+  var FONT = "font-family:Arial,sans-serif;direction:rtl;";
+  /* الصيانة تُحسب محلياً من ساعة الهاتف بتوقيت المغرب، وألوان الشاشات أسود وأحمر وأصفر */
+  function mk(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; }
+  function rm(id) { var e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e); }
+  function mkScreen(id, z, title, msg) {
+    var o = mk("div", "position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;z-index:" + z + ";background:radial-gradient(circle at 50% 0%,#3a0000 0%,#0b0b0d 62%);color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;" + FONT);
+    o.id = id;
+    var b = mk("div", "max-width:420px;width:100%;border:1px solid #e10600;border-radius:16px;padding:20px 18px;background:rgba(11,11,13,.8);box-shadow:0 0 28px rgba(225,6,0,.35)");
+    b.appendChild(mk("div", "font-size:34px;font-weight:900;margin-bottom:6px;color:#ffd400;letter-spacing:2px;text-shadow:0 0 14px rgba(225,6,0,.8)", "FIRECLASH"));
+    b.appendChild(mk("div", "font-size:20px;font-weight:800;margin-bottom:8px;color:#fff", title));
+    if (msg) b.appendChild(mk("div", "font-size:15px;line-height:1.7;margin-bottom:12px;color:#d8d8dc", msg));
+    o.appendChild(b);
+    return { scr: o, box: b };
+  }
+  function show(url) {
+    if (document.getElementById("fcVersionGate")) return;
+    var r = mkScreen("fcVersionGate", 2147483647, "هذه النسخة قديمة", "تم إصدار نسخة جديدة من اللعبة. حمّلها وثبّتها فوق هذه النسخة للاستمرار في اللعب.");
+    if (url && /^https:\/\//i.test(url)) {
+      var a = mk("button", "background:#ffd400;color:#0b0b0d;border:0;border-radius:12px;padding:12px 28px;font-size:17px;font-weight:800", "تحميل النسخة الجديدة");
+      a.type = "button";
+      a.addEventListener("click", function () { window.location.href = url; });
+      r.box.appendChild(a);
+    } else {
+      r.box.appendChild(mk("div", "font-size:14px;font-weight:700;color:#ffd400", "تواصل مع مالك اللعبة للحصول على النسخة الجديدة."));
+    }
+    document.body.appendChild(r.scr);
+  }
+  function check() {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    fetch(BASE + "/app/version", ctrl ? { signal: ctrl.signal } : {})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (timer) clearTimeout(timer);
+        if (d && typeof d.minVersion === "number" && APP_VERSION < d.minVersion) show(d.downloadUrl);
+      })
+      .catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check);
+  else check();
+  var mClock = null;
+  try { mClock = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Casablanca", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch (e) { mClock = null; }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmt(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), mi = Math.floor((sec % 3600) / 60), s = sec % 60; return (h > 0 ? p2(h) + ":" : "") + p2(mi) + ":" + p2(s); }
+  function secNow() {
+    if (!mClock || typeof mClock.formatToParts !== "function") return -1;
+    try {
+      var ps = mClock.formatToParts(new Date()), h = NaN, mi = NaN, se = NaN, i;
+      for (i = 0; i < ps.length; i++) {
+        if (ps[i].type === "hour") h = Number(ps[i].value);
+        else if (ps[i].type === "minute") mi = Number(ps[i].value);
+        else if (ps[i].type === "second") se = Number(ps[i].value);
+      }
+      if (isNaN(h) || isNaN(mi) || isNaN(se)) return -1;
+      return (h % 24) * 3600 + mi * 60 + se;
+    } catch (e) { return -1; }
+  }
+  function mInfo() {
+    var s = secNow();
+    if (s < 0) return { phase: "none", left: 0 };
+    if (s < 1800) return { phase: "hard", left: 1800 - s };
+    if (s >= 85500) return { phase: "hard", left: 86400 - s + 1800 };
+    if (s >= 84600) return { phase: "soft", left: 85500 - s };
+    if (s >= 82800) return { phase: "warning", left: 84600 - s };
+    return { phase: "none", left: 0 };
+  }
+  var mHard = false, played = [], reloading = false;
+  try {
+    var op = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (mHard) { try { this.pause(); } catch (e) {} return Promise.resolve(); }
+      if (played.indexOf(this) < 0) played.push(this);
+      return op.apply(this, arguments);
+    };
+  } catch (e) {}
+  function silence() {
+    var i, els = document.querySelectorAll("audio,video");
+    for (i = 0; i < els.length; i++) { try { els[i].pause(); } catch (e) {} }
+    for (i = 0; i < played.length; i++) { try { played[i].pause(); } catch (e) {} }
+    try { window.dispatchEvent(new CustomEvent("fc:music-settings", { detail: { muted: true } })); } catch (e) {}
+  }
+  function mRender() {
+    if (!document.body || reloading) return;
+    var m = mInfo();
+    var scr = document.getElementById("fcMaintScreen");
+    if (document.getElementById("fcVersionGate")) { mHard = false; rm("fcMaintBar"); rm("fcMaintScreen"); return; }
+    if (m.phase !== "hard" && scr) { reloading = true; window.location.reload(); return; }
+    if (m.phase === "none") { mHard = false; rm("fcMaintBar"); return; }
+    if (m.phase === "hard") {
+      rm("fcMaintBar");
+      if (!mHard) { mHard = true; silence(); }
+      if (!scr) {
+        var r = mkScreen("fcMaintScreen", 2147483646, "اللعبة تحت الصيانة", "الصيانة اليومية من 23:30 إلى 00:30 بتوقيت المغرب. بياناتك محفوظة وتعود اللعبة تلقائياً.");
+        var cd = mk("div", "font-size:28px;font-weight:900;color:#ffd400;direction:ltr", "--:--:--");
+        cd.id = "fcMaintCd";
+        r.box.appendChild(cd);
+        document.body.appendChild(r.scr);
+      }
+      var c = document.getElementById("fcMaintCd");
+      if (c) c.textContent = fmt(m.left);
+      return;
+    }
+    mHard = false;
+    var bar = document.getElementById("fcMaintBar");
+    if (!bar) {
+      bar = mk("div", "position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:2147483645;pointer-events:none;max-width:92%;text-align:center;background:#e10600;color:#fff;border:1px solid #ffd400;box-shadow:0 2px 10px rgba(0,0,0,.5);border-radius:999px;font-size:12px;font-weight:800;padding:4px 14px;" + FONT);
+      bar.id = "fcMaintBar";
+      document.body.appendChild(bar);
+    }
+    bar.textContent = m.phase === "warning" ? "صيانة السيرفر 23:30 إلى 00:30 (توقيت المغرب) — تبدأ بعد " + fmt(m.left) : "بدأت الصيانة: لا مباريات جديدة — تتوقف اللعبة بعد " + fmt(m.left) + " وتعود 00:30";
+  }
+  setInterval(mRender, 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) mRender(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mRender); else mRender();
+  setInterval(function () { if (!document.hidden) check(); }, 60000);
+  /* شاشة عدم الاتصال بالإنترنت */
+  function offOn() {
+    if (!document.body || document.getElementById("fcOfflineScreen")) return;
+    var r = mkScreen("fcOfflineScreen", 2147483647, "لا يوجد اتصال بالإنترنت", "اللعبة تحتاج إلى الإنترنت. ستعمل تلقائياً عند عودة الاتصال.");
+    document.body.appendChild(r.scr);
+  }
+  var offFails = 0, offBusy = false;
+  function probe(url) {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+    var o = { mode: "no-cors", cache: "no-store" };
+    if (ctrl) o.signal = ctrl.signal;
+    return fetch(url, o).then(function () { if (t) clearTimeout(t); return "ok"; }, function (e) { if (t) clearTimeout(t); return e && e.name === "AbortError" ? "slow" : "fail"; });
+  }
+  function offCheck() {
+    if (navigator.onLine === false) { offFails = 2; offOn(); return; }
+    if (offBusy) return;
+    offBusy = true;
+    probe("https://www.gstatic.com/generate_204?t=" + Date.now()).then(function (a) {
+      if (a !== "fail") return a;
+      return probe(BASE + "/app/version?t=" + Date.now());
+    }).then(function (r) {
+      offBusy = false;
+      if (r === "fail") { offFails++; if (offFails >= 2) offOn(); }
+      else { offFails = 0; rm("fcOfflineScreen"); }
+    });
+  }
+  window.addEventListener("offline", function () { setTimeout(offCheck, 1500); });
+  window.addEventListener("online", offCheck);
+  setInterval(offCheck, 5000);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offCheck);
+  else offCheck();
+})();

@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIRECLASH - اختبار الاتصال</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #101522;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 460px;
+            padding: 30px;
+            text-align: center;
+            background: #1b2435;
+            border: 1px solid #35425b;
+            border-radius: 18px;
+        }
+
+        h1 {
+            color: #ff7138;
+            font-size: 32px;
+            margin-top: 0;
+        }
+
+        p {
+            color: #c5cee0;
+            line-height: 1.8;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #ff7138;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #111927;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            color: #58e69a;
+        }
+
+        .error {
+            color: #ff7777;
+        }
+
+        pre {
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="panel">
+        <h1>FIRECLASH</h1>
+
+        <p>
+            اختبار الاتصال بين واجهة اللعبة والخادم.
+        </p>
+
+        <p>
+            عنوان الخادم:
+            <br>
+            <b dir="ltr">a-l-titize-challenge.ethiodeploy.app</b>
+        </p>
+
+        <button id="testButton">
+            اختبار اتصال الخادم
+        </button>
+
+        <div id="result" aria-live="polite">
+            اضغط الزر لبدء الاختبار.
+        </div>
+    </main>
+
+    <script>
+        const button = document.getElementById("testButton");
+        const result = document.getElementById("result");
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            result.className = "";
+            result.textContent = "جارٍ الاتصال بخادم FIRECLASH...";
+
+            try {
+                const response = await fetch(
+                    "https://a-l-titize-challenge.ethiodeploy.app/health",
+                    {
+                        method: "GET",
+                        cache: "no-store"
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                if (
+                    data.status === "ok" &&
+                    data.database === "connected"
+                ) {
+                    result.className = "success";
+                    result.innerHTML =
+                        "<h3>نجح الاتصال! 🎉</h3>" +
+                        "<p>الواجهة تتواصل مع خادم FIRECLASH.</p>" +
+                        "<p>قاعدة البيانات متصلة أيضًا.</p>" +
+                        "<pre>" +
+                        JSON.stringify(data, null, 2) +
+                        "</pre>";
+                } else {
+                    throw new Error("الخادم رد، لكن حالة الاتصال غير سليمة.");
+                }
+
+            } catch (error) {
+                result.className = "error";
+                result.textContent =
+                    "فشل الاتصال: " + error.message;
+            }
+
+            button.disabled = false;
+        });
+    </script>
+
+</body>
+</html>

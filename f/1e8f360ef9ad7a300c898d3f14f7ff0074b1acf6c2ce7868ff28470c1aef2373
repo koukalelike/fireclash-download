@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRECLASH - Ranks</title>
+<style>
+:root{--bg:#f5f6fa;--card:#ffffff;--ink:#1c2330;--muted:#7b8594;--line:#e7eaf0;--o1:#ff5a14;--o2:#ff9440;--soft:#fff1e6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+body{min-height:100vh;overflow-x:hidden;position:relative}
+.bg-blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.38;pointer-events:none;z-index:0;animation:drift 18s ease-in-out infinite alternate}
+.blob-a{width:440px;height:440px;background:#ffb27a;top:-140px;inset-inline-end:-140px}
+.blob-b{width:380px;height:380px;background:#ffd3b8;bottom:-160px;inset-inline-start:-120px;animation-duration:24s}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(50px,36px)}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 18px}
+.brand{font-weight:950;letter-spacing:.08em;font-size:18px}
+.brand b{color:var(--o1)}
+.top h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:950}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.9fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px rgba(31,41,55,.07);animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes swapIn{from{opacity:.35;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.card.swap{animation:swapIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.95)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes flow{to{background-position:0 16px}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,90,20,0))}50%{filter:drop-shadow(0 0 10px rgba(255,90,20,.55))}}
+@keyframes breathe{0%,100%{box-shadow:0 10px 24px rgba(255,90,20,.28)}50%{box-shadow:0 14px 34px rgba(255,90,20,.45)}}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--o1)}
+.hero{padding:20px;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:18px}
+.badge-wrap{position:relative;flex:0 0 auto}
+.badge-wrap::before{content:"";position:absolute;inset:-12px;border-radius:32px;background:radial-gradient(circle,rgba(255,90,20,.3),transparent 70%);animation:pulse 2.6s ease-in-out infinite;z-index:0}
+.hero-badge{position:relative;z-index:1;display:block;width:124px;height:124px;object-fit:contain;animation:float 3.6s ease-in-out infinite}
+.hero-info{min-width:0;display:grid;gap:4px}
+.hero-name{font-size:clamp(22px,3.2vw,32px);font-weight:950;direction:ltr;text-align:start}
+.hero-stage{font-size:12px;color:var(--muted);font-weight:800}
+.hero-label{font-size:12px;color:var(--muted);font-weight:800;margin-top:6px}
+.hero-points{font-size:clamp(26px,4vw,40px);font-weight:950;color:var(--o1);font-variant-numeric:tabular-nums}
+.progress{margin-top:20px}
+.progress-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:850;color:var(--muted);margin-bottom:8px}
+.progress-meta b{color:var(--o1)}
+.progress-track{height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+.progress-fill{position:relative;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--o1),var(--o2));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.progress-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 2.4s linear infinite}
+.progress-note{margin-top:9px;font-size:13px;color:var(--muted);font-weight:700}
+.next-row{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 14px;border:1px dashed #ffc4a0;border-radius:16px;background:#fffaf6}
+.next-row img{width:58px;height:58px;object-fit:contain;animation:float 4s ease-in-out infinite}
+.next-name{font-weight:900;direction:ltr;text-align:start}
+.next-points{font-size:12px;color:var(--muted);font-weight:700}
+.login-note,.error-note{margin:14px 0 0;font-size:13px;font-weight:800}
+.login-note a{color:var(--o1)}
+.error-note{color:#c4321b}
+.ladder{margin-top:18px;padding-bottom:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px 8px}
+.section-head h2{margin:0;font-size:19px;font-weight:950}
+.count{font-size:12px;font-weight:900;color:var(--o1);background:var(--soft);padding:5px 11px;border-radius:999px}
+.loading{padding:20px;color:var(--muted);font-weight:800}
+.stations{position:relative;list-style:none;margin:0;padding:8px 14px 16px 44px}
+.stations::before{content:"";position:absolute;top:16px;bottom:16px;inset-inline-start:20px;width:2px;background:repeating-linear-gradient(to bottom,#ffb48a 0 8px,transparent 8px 16px);background-size:2px 16px;animation:flow 1s linear infinite}
+.station{position:relative;margin:0 0 9px;animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+.station::before{content:"";position:absolute;inset-inline-start:-30px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #ffc7a8;box-sizing:border-box}
+.station[data-state="done"]::before{border-color:#22a06b}
+.station[data-state="current"]::before{background:var(--o1);border-color:#ffd0b5;animation:pulse 1.8s ease-in-out infinite}
+.station-btn{display:grid;grid-template-columns:34px 52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:15px;cursor:pointer;font:inherit;color:inherit;text-align:start;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+.station-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(31,41,55,.09);border-color:#ffc7a8}
+.station-btn:focus-visible{outline:2px solid var(--o2);outline-offset:3px}
+.station-no{font-weight:950;color:#9aa3af;font-size:15px;text-align:center}
+.station-badge{width:52px;height:52px;object-fit:contain;border-radius:12px;background:#f7f8fb;transition:transform .3s ease}
+.station-btn:hover .station-badge{transform:scale(1.08) rotate(-3deg)}
+.station-info{display:grid;gap:3px;min-width:0}
+.station-name{font-weight:900;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.station-points{font-size:12px;color:var(--muted)}
+.station-state{font-size:11px;font-weight:900;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.s-done{color:#13764f;background:#e7f7ef}
+.s-current{color:#fff;background:linear-gradient(110deg,var(--o1),var(--o2))}
+.s-upcoming{color:var(--muted);background:#f1f3f7}
+.station[data-state="upcoming"] .station-badge{filter:saturate(.55);opacity:.85}
+.station[data-state="current"] .station-btn{border-color:rgba(255,90,20,.55);box-shadow:0 0 0 1px rgba(255,90,20,.15),0 12px 26px rgba(255,90,20,.14)}
+.station[data-state="current"] .station-badge{animation:glow 2.2s ease-in-out infinite}
+.station.is-selected .station-btn{border-color:var(--o1);background:#fff8f3}
+.side{display:grid;gap:18px}
+.detail{position:sticky;top:14px;padding:20px}
+.detail-art{display:grid;place-items:center;height:184px;margin:10px 0 12px;border-radius:18px;background:radial-gradient(circle at 50% 40%,#fff1e6,#fff 70%);border:1px solid #ffe0cc}
+.detail-art img{width:140px;height:140px;object-fit:contain;animation:float 3.6s ease-in-out infinite}
+.pill{display:inline-block;font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px}
+.detail h3{margin:10px 0 2px;font-size:22px;font-weight:950;direction:ltr;text-align:start}
+.detail-sub{margin:0;color:var(--muted);font-size:13px;min-height:1em}
+.facts{margin:14px 0 0;display:grid;gap:8px}
+.facts div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:#fafbfd;border:1px solid var(--line);border-radius:12px}
+.facts dt{color:var(--muted);font-size:12px;font-weight:800}
+.facts dd{margin:0;font-weight:900;direction:ltr;text-align:end}
+.cta{padding:18px}
+.start-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:10px;border-radius:16px;background:linear-gradient(110deg,#ff5a14,#ff9440);color:#fff;font-weight:950;font-size:17px;text-decoration:none;box-shadow:0 12px 26px rgba(255,90,20,.32);animation:breathe 2.8s ease-in-out infinite;transition:transform .2s ease}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn:focus-visible{outline:2px solid #ffc7a8;outline-offset:3px}
+.start-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 2.8s ease-in-out infinite}
+.cta-note{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+.king{display:flex;align-items:center;gap:14px;padding:18px 20px;background:linear-gradient(120deg,#fff6df,#fff);border:1px solid #ffd97a}
+.king-crown{flex:0 0 auto;display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#ffcf3d,#ff9f1a);color:#fff;font-weight:950;font-size:12px;box-shadow:0 8px 18px rgba(255,170,30,.35);animation:float 3s ease-in-out infinite}
+.king-title{font-weight:950;font-size:16px}
+.king-cond{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.detail{position:static}}
+@media (max-width:480px){
+  .wrap{padding:12px}
+  .hero-badge{width:96px;height:96px}
+  .hero-top{gap:12px}
+  .station-btn{grid-template-columns:26px 42px minmax(0,1fr) auto;gap:9px;padding:9px}
+  .station-badge{width:42px;height:42px}
+  .stations{padding-inline-start:30px}
+  .stations::before{inset-inline-start:14px}
+  .station::before{inset-inline-start:-22px}
+  .station-state{font-size:10px;padding:4px 7px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (orientation:landscape) and (max-height:520px){
+  .layout{grid-template-columns:minmax(0,1.5fr) minmax(240px,.9fr);gap:12px}
+  .detail{position:static;padding:12px}
+  .wrap{padding:10px 14px}
+  .top{padding:2px 4px 8px}
+  .hero{padding:12px}
+  .hero-badge{width:84px;height:84px}
+  .hero-top{gap:12px}
+  .progress{margin-top:12px}
+  .next-row{margin-top:10px;padding:8px 10px}
+  .next-row img{width:42px;height:42px}
+  .detail-art{height:110px;margin:6px 0 8px}
+  .detail-art img{width:90px;height:90px}
+  .facts{gap:6px;margin-top:8px}
+  .facts div{padding:6px 10px}
+  .cta{padding:12px}
+  .start-btn{min-height:46px;font-size:15px}
+  .king{padding:12px 14px}
+  .side{gap:12px}
+  .ladder{margin-top:12px}
+  .bg-blob{animation:none}
+}
+</style>
+<style id="fc-phone-anim">
+@media (orientation:landscape) and (max-height:520px){
+.badge-wrap::before,.hero-badge,.progress-fill::after,.next-row img,.station[data-state="current"]::before,.station[data-state="current"] .station-badge,.detail-art img,.start-btn,.start-btn::after,.king-crown,.card,.station{animation:none!important}
+}
+</style>
+<style id="fc-scroll-fix">html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;position:static!important;touch-action:pan-y!important}.app,.container,.wrapper,.page,main,#app{height:auto!important;max-height:none!important;overflow:visible!important}</style></head>
+<body>
+<div class="bg-blob blob-a"></div>
+<div class="bg-blob blob-b"></div>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">FIRE<b>CLASH</b></div>
+    <h1 data-t="ladder"></h1>
+    <a id="fc-back-home" href="home.html" style="display:inline-flex;align-items:center;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap">العودة إلى الرئيسية</a>
+  </header>
+
+  <div class="layout">
+    <section>
+      <article class="card hero" style="--d:0ms">
+        <div class="hero-top">
+          <div class="badge-wrap"><img id="heroBadge" class="hero-badge" alt="" hidden></div>
+          <div class="hero-info">
+            <div class="kicker" data-t="currentRank"></div>
+            <div class="hero-name" id="heroName">-</div>
+            <div class="hero-stage" id="heroStage"></div>
+            <div class="hero-label" data-t="points"></div>
+            <div class="hero-points" id="heroPoints">-</div>
+          </div>
+        </div>
+        <div class="progress">
+          <div class="progress-meta"><span id="progressLabel"></span><b id="progressPct"></b></div>
+          <div class="progress-track" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-note" id="progressNote"></div>
+        </div>
+        <div class="next-row" id="nextRow" hidden>
+          <img id="nextBadge" alt="">
+          <div>
+            <div class="kicker" data-t="nextRank"></div>
+            <div class="next-name" id="nextName"></div>
+            <div class="next-points" id="nextPoints"></div>
+          </div>
+        </div>
+        <p class="login-note" id="loginNote" hidden><span data-t="login"></span> <a href="index.html" data-t="loginLink"></a></p>
+        <p class="error-note" id="errorBox" hidden data-t="loadError"></p>
+      </article>
+
+      <section class="card ladder" style="--d:.12s">
+        <div class="section-head"><h2 data-t="promoPath"></h2><span class="count" id="ladderCount"></span></div>
+        <div class="loading" id="loading" data-t="loading"></div>
+        <ol class="stations" id="stations"></ol>
+      </section>
+    </section>
+
+    <aside class="side">
+      <section class="card detail" id="detail" style="--d:.2s">
+        <div class="kicker" data-t="detail"></div>
+        <div class="detail-art"><img id="detailImg" alt=""></div>
+        <span class="pill" id="detailState"></span>
+        <h3 id="detailName"></h3>
+        <p class="detail-sub" id="detailSub"></p>
+        <dl class="facts">
+          <div><dt data-t="level"></dt><dd id="detailLevel"></dd></div>
+          <div><dt data-t="threshold"></dt><dd id="detailThreshold"></dd></div>
+          <div><dt data-t="nextRank"></dt><dd id="detailNext"></dd></div>
+        </dl>
+      </section>
+
+      <section class="card cta" style="--d:.3s">
+        <div class="kicker" data-t="group"></div>
+        <a class="start-btn" href="ranked-match.html"><span data-t="startMatch"></span></a>
+        <p class="cta-note" data-t="groupNote"></p>
+      </section>
+
+      <section class="card king" style="--d:.4s">
+        <div class="king-crown">KING</div>
+        <div>
+          <div class="king-title" data-t="kingLabel"></div>
+          <p class="king-cond" data-t="kingCond"></p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var API_BASE = "https://a-l-titize-challenge.ethiodeploy.app";
+  var TOKEN_KEY = "fireclash_access_token";
+  var T = {
+    ladder: "\u0633\u0644\u0645 \u0627\u0644\u0631\u062A\u0628",
+    promoPath: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062A\u0631\u0642\u064A\u0629",
+    currentRank: "\u0627\u0644\u0631\u062A\u0628\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629",
+    points: "\u0627\u0644\u0646\u0642\u0627\u0637",
+    nextRank: "\u0627\u0644\u0631\u062A\u0628\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629",
+    startMatch: "\u0627\u0628\u062F\u0623 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629",
+    detail: "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0631\u062A\u0628\u0629",
+    group: "\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629",
+    groupNote: "\u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629 \u062A\u0628\u062F\u0623 \u0645\u0646 \u0645\u062C\u0645\u0648\u0639\u0629 \u0631\u062A\u0628\u062A\u0643 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u062A\u0644\u0642\u0627\u0626\u064A\u0627\u064B",
+    level: "\u0627\u0644\u0645\u0633\u062A\u0648\u0649",
+    threshold: "\u062D\u062F \u0627\u0644\u062A\u0631\u0642\u064A\u0629",
+    done: "\u0645\u0643\u062A\u0645\u0644\u0629",
+    current: "\u0627\u0644\u062D\u0627\u0644\u064A\u0629",
+    upcoming: "\u0642\u0627\u062F\u0645\u0629",
+    remaining: "\u0645\u062A\u0628\u0642\u064A",
+    point: "\u0646\u0642\u0637\u0629",
+    toReach: "\u0644\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649",
+    highest: "\u0623\u0639\u0644\u0649 \u0631\u062A\u0628\u0629",
+    kingLabel: "\u0644\u0642\u0628 KING",
+    kingCond: "\u0634\u0631\u0637\u0647 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 Super Grand I \u0648\u0628\u0644\u0648\u063A 50,000 \u0646\u0642\u0637\u0629",
+    login: "\u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0644\u0639\u0631\u0636 \u0631\u062A\u0628\u062A\u0643.",
+    loginLink: "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644",
+    loadError: "\u062A\u0639\u0630\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0631\u062A\u0628",
+    loading: "\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u062D\u0645\u064A\u0644..."
+  };
+
+  var state = { levels: [], season: null, current: -1, selected: 0, needLogin: false };
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function $(id) { return document.getElementById(id); }
+
+  function make(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return NaN;
+    return Number(String(v).replace(/,/g, ""));
+  }
+
+  function fmt(v) {
+    var n = num(v);
+    return Number.isFinite(n) ? n.toLocaleString("en-US") : "-";
+  }
+
+  function rankName(r) { if (!r) return ""; var key = String(r.rankKey || "").replace(/_/g, " ").toUpperCase(); var lvl = String(r.levelKey || "").toUpperCase(); return (key + " " + lvl).trim() || r.nameFr || r.nameAr || ""; }
+  function rankSub(r) { return r && r.nameAr && r.nameAr !== r.nameFr ? r.nameAr : ""; }
+  function badgeSrc(i) { return "images/" + (i + 1) + ".jpg"; }
+  function threshold(r) { return num(r.promotionPoints); }
+
+  function stateOf(i) {
+    if (state.current < 0) return "upcoming";
+    if (i < state.current) return "done";
+    if (i === state.current) return "current";
+    return "upcoming";
+  }
+
+  function stateLabel(s) {
+    if (s === "done") return T.done;
+    if (s === "current") return T.current;
+    return T.upcoming;
+  }
+
+  async function request(path, token) {
+    var headers = {};
+    if (token) headers.Authorization = "Bearer " + token;
+    var res = await fetch(API_BASE + path, { headers: headers });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(data.error || "request_failed");
+    return data;
+  }
+
+  function findCurrent() {
+    if (!state.season || state.season.currentRankLevelId === null || state.season.currentRankLevelId === undefined) return -1;
+    var id = String(state.season.currentRankLevelId);
+    return state.levels.findIndex(function (r) { return String(r.id) === id; });
+  }
+
+  function countUp(node, target) {
+    if (!Number.isFinite(target)) { node.textContent = "-"; return; }
+    if (reduceMotion) { node.textContent = fmt(target) + " RP"; return; }
+    var start = null;
+    var duration = 1200;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / duration);
+      var eased = 1 - Math.pow(1 - p, 3);
+      node.textContent = fmt(Math.round(target * eased)) + " RP";
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function setProgress(pct) {
+    var fill = $("progressFill");
+    $("progressBar").setAttribute("aria-valuenow", String(Math.round(pct)));
+    $("progressPct").textContent = Math.round(pct) + "%";
+    fill.style.width = "0%";
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { fill.style.width = pct.toFixed(1) + "%"; });
+    });
+  }
+
+  function renderHero() {
+    var cur = state.current;
+    var levels = state.levels;
+    $("loginNote").hidden = !state.needLogin;
+    var pts = state.season ? num(state.season.points) : NaN;
+
+    if (cur < 0) {
+      $("heroBadge").hidden = true;
+      $("heroName").textContent = "-";
+      $("heroStage").textContent = "";
+      countUp($("heroPoints"), pts);
+      $("progressLabel").textContent = "";
+      $("progressNote").textContent = "";
+      setProgress(0);
+      $("nextRow").hidden = true;
+      return;
+    }
+
+    var rank = levels[cur];
+    $("heroBadge").src = badgeSrc(cur);
+    $("heroBadge").alt = rankName(rank);
+    $("heroBadge").hidden = false;
+    $("heroName").textContent = rankName(rank);
+    $("heroStage").textContent = (cur + 1) + " / " + levels.length;
+    countUp($("heroPoints"), pts);
+
+    var next = levels[cur + 1];
+    if (!next) {
+      $("nextRow").hidden = true;
+      $("progressLabel").textContent = T.highest;
+      $("progressNote").textContent = T.kingCond;
+      setProgress(100);
+      return;
+    }
+
+    var low = threshold(rank);
+    var high = threshold(next);
+    var pct = 0;
+    var remaining = NaN;
+    if (Number.isFinite(pts) && Number.isFinite(low) && Number.isFinite(high) && high > low) {
+      pct = Math.max(0, Math.min(100, ((pts - low) / (high - low)) * 100));
+      remaining = Math.max(0, Math.ceil(high - pts));
+    }
+
+    $("progressLabel").textContent = T.promoPath;
+    setProgress(pct);
+    if (Number.isFinite(remaining)) {
+      $("progressNote").textContent = remaining > 0
+        ? T.remaining + " " + fmt(remaining) + " " + T.point + " " + T.toReach + " " + rankName(next)
+        : rankName(next);
+    } else {
+      $("progressNote").textContent = "";
+    }
+
+    $("nextRow").hidden = false;
+    $("nextBadge").src = badgeSrc(cur + 1);
+    $("nextBadge").alt = rankName(next);
+    $("nextName").textContent = rankName(next);
+    $("nextPoints").textContent = fmt(high) + " RP";
+  }
+
+  function select(i) {
+    state.selected = i;
+    document.querySelectorAll(".station-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.index) === i));
+    });
+    document.querySelectorAll(".station").forEach(function (li, idx) {
+      li.classList.toggle("is-selected", idx === i);
+    });
+    renderDetail(true);
+  }
+
+  function renderLadder() {
+    var list = $("stations");
+    list.replaceChildren();
+    $("ladderCount").textContent = state.levels.length + " / 33";
+
+    state.levels.forEach(function (rank, i) {
+      var s = stateOf(i);
+      var li = make("li", "station");
+      li.dataset.state = s;
+      li.style.setProperty("--d", Math.min(i, 20) * 45 + "ms");
+      if (i === state.selected) li.classList.add("is-selected");
+
+      var btn = make("button", "station-btn");
+      btn.type = "button";
+      btn.dataset.index = String(i);
+      btn.setAttribute("aria-pressed", String(i === state.selected));
+
+      var img = make("img", "station-badge");
+      img.src = badgeSrc(i);
+      img.alt = "";
+      img.loading = "lazy";
+
+      var info = make("span", "station-info");
+      info.append(
+        make("span", "station-name", rankName(rank)),
+        make("span", "station-points", fmt(threshold(rank)) + " RP")
+      );
+
+      btn.append(
+        make("span", "station-no", String(i + 1).padStart(2, "0")),
+        img,
+        info,
+        make("span", "station-state s-" + s, stateLabel(s))
+      );
+
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+
+    list.addEventListener("click", function (e) {
+      var btn = e.target.closest(".station-btn");
+      if (btn) select(Number(btn.dataset.index));
+    });
+
+    list.addEventListener("keydown", function (e) {
+      var btn = e.target.closest(".station-btn");
+      if (!btn) return;
+      var step = 0;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") step = 1;
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") step = -1;
+      if (step === 0) return;
+      e.preventDefault();
+      var target = Math.max(0, Math.min(state.levels.length - 1, Number(btn.dataset.index) + step));
+      var buttons = list.querySelectorAll(".station-btn");
+      buttons[target].focus();
+      select(target);
+    });
+  }
+
+  function renderDetail(animate) {
+    var i = state.selected;
+    var rank = state.levels[i];
+    if (!rank) return;
+    var s = stateOf(i);
+    var box = $("detail");
+    if (animate && !reduceMotion) {
+      box.classList.remove("swap");
+      void box.offsetWidth;
+      box.classList.add("swap");
+    }
+    $("detailImg").src = badgeSrc(i);
+    $("detailImg").alt = rankName(rank);
+    $("detailState").textContent = stateLabel(s);
+    $("detailState").className = "pill s-" + s;
+    $("detailName").textContent = rankName(rank);
+    $("detailSub").textContent = rankSub(rank);
+    $("detailLevel").textContent = (i + 1) + " / " + state.levels.length;
+    $("detailThreshold").textContent = fmt(threshold(rank)) + " RP";
+    var nx = state.levels[i + 1];
+    $("detailNext").textContent = nx ? rankName(nx) : T.kingLabel;
+  }
+
+  async function load() {
+    var token = localStorage.getItem(TOKEN_KEY);
+    try {
+      var ladder = await request("/seasons/rank-ladder");
+      var levels = Array.isArray(ladder.rankLevels) ? ladder.rankLevels.slice() : [];
+      if (levels.length === 0) throw new Error("empty_ladder");
+      levels.sort(function (a, b) { return Number(a.displayOrder) - Number(b.displayOrder); });
+      state.levels = levels;
+    } catch (e) {
+      $("loading").hidden = true;
+      $("errorBox").hidden = false;
+      return;
+    }
+
+    if (token) {
+      try {
+        var me = await request("/seasons/me", token);
+        var seasons = Array.isArray(me.seasons) ? me.seasons : [];
+        state.season = seasons.find(function (s) { return s.gameMode === "free_fire_ranked"; }) || null;
+      } catch (e) {
+        state.season = null;
+        state.needLogin = true;
+      }
+    } else {
+      state.needLogin = true;
+    }
+
+    state.current = findCurrent();
+    state.selected = state.current >= 0 ? state.current : 0;
+    $("loading").hidden = true;
+    renderHero();
+    renderLadder();
+    renderDetail(false);
+  }
+
+  document.querySelectorAll("[data-t]").forEach(function (n) {
+    var key = n.getAttribute("data-t");
+    if (T[key] !== undefined) n.textContent = T[key];
+  });
+
+  load();
+})();
+</script>
+<script src="fc-version.js"></script>
+</body>
+</html>

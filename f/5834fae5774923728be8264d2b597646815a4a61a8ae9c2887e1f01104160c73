@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE CLASH | ملف اللاعب</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--o1:#ff6a00;--o2:#ff9a1f;--o3:#ffc15a;--ink:#2b1505;--mute:#9a6a3c;--card:rgba(255,255,255,.88);--line:rgba(255,122,26,.18)}
+html,body{min-height:100%}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(165deg,#fff8f0 0%,#ffe7cc 50%,#ffd2a0 100%);min-height:100vh;overflow-x:hidden;padding:18px 14px 40px}
+.orb{position:fixed;border-radius:50%;filter:blur(40px);opacity:.45;z-index:0;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.orb.a{width:280px;height:280px;background:#ffb14a;top:-80px;right:-60px}
+.orb.b{width:220px;height:220px;background:#ff7a1a;bottom:-60px;left:-70px;animation-duration:18s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.12)}}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--o1);font-weight:700;background:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(255,106,0,.12);transition:transform .2s}
+.back:active{transform:scale(.95)}
+.title{font-size:13px;letter-spacing:3px;color:var(--mute);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 34px rgba(255,106,0,.14);opacity:0;animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.hero{display:flex;align-items:center;gap:16px}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--o1),var(--o3));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#fff;box-shadow:0 10px 24px rgba(255,106,0,.35);border:4px solid #fff;flex-shrink:0;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.name{font-size:22px;font-weight:900;word-break:break-word}
+.sub{font-size:13px;color:var(--mute);margin-top:4px;font-weight:700}
+.chip{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:linear-gradient(90deg,var(--o1),var(--o2));color:#fff;font-size:12px;font-weight:800}
+.uid-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.uid-label{font-size:12px;font-weight:800;color:#8a5a1e}
+.uid-val{font-size:14px;font-weight:900;letter-spacing:1px;background:#fff1e0;border:1px solid #ffd2a0;border-radius:8px;padding:3px 10px;direction:ltr;user-select:all}
+.uid-copy{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #ff9a2e;color:#e26a00;cursor:pointer}
+.rank{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.badge{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(255,106,0,.35));animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.rank-name{font-size:24px;font-weight:900;letter-spacing:1px}
+.bar{width:100%;height:14px;border-radius:999px;background:#ffe3c4;overflow:hidden}
+.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--o1),var(--o2),var(--o3));background-size:200% 100%;transition:width 1.4s cubic-bezier(.2,.8,.2,1);animation:shine 2.4s linear infinite}
+@keyframes shine{from{background-position:0 0}to{background-position:200% 0}}
+.bar-meta{width:100%;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);font-weight:700}
+.ring-wrap{display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--o1) 0deg,#ffe3c4 0deg);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 1.6s ease}
+.ring-in{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 20px rgba(255,106,0,.1);opacity:0;animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0ms);transition:transform .25s}
+.stat:active{transform:scale(.96)}
+.stat .v{font-size:24px;font-weight:900;color:var(--o1)}
+.stat .l{font-size:12px;color:var(--mute);margin-top:4px;font-weight:700}
+.err{background:#fff;border:1px solid #ffb4a0;color:#b42318;border-radius:16px;padding:14px;font-weight:700;text-align:center}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card,.stat{opacity:1}}
+</style>
+<style id="fc-red-profile">html{background:#000}body{background:radial-gradient(ellipse at 0% 100%,#5a0000 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#3a0000 0%,transparent 40%),#000;color:#fff;padding:14px 18px 30px}body::after{content:"";position:fixed;inset:4px;z-index:50;pointer-events:none;border:2px solid #ff1f1f;border-radius:10px;box-shadow:inset 0 0 26px rgba(255,0,0,.55),0 0 18px rgba(255,0,0,.5)}.orb{display:none}.back{background:#0b0000;border:1px solid #ff2a2a;color:#ffc400;border-radius:10px;box-shadow:0 0 10px rgba(255,0,0,.5)}.back svg{width:20px;height:20px;display:block}.title{position:relative;isolation:isolate;padding:9px 28px;color:#ffc400;font-size:15px;font-weight:900;letter-spacing:2px}.title::before{content:"";position:absolute;inset:0;z-index:-1;background:#0b0000;border:1px solid #ff2a2a;transform:skewX(-20deg);box-shadow:0 0 10px rgba(255,0,0,.5)}.card{background:linear-gradient(135deg,#101010,#000);border:2px solid #ff1f1f;border-radius:14px;box-shadow:0 0 14px rgba(255,0,0,.55),inset 0 0 18px rgba(255,0,0,.18)}.avatar{background:#0a0a0a;color:#ffc400;border:4px solid #ffc400;box-shadow:0 0 18px rgba(255,196,0,.5)}.name{color:#fff}.sub{color:#ffc400}.chip{background:#1a1a1a;border:1px solid #ffc400;color:#ffc400}.uid-label{color:#ddd}.uid-val{background:#120000;border-color:#7a0000;color:#fff}.uid-copy{background:#ffc400;border:0;color:#111}.badge{width:112px;height:112px;background:#fff;border:3px solid #777;border-radius:6px;padding:6px;filter:none}.rank-name{color:#fff}.bar{height:16px;background:#111;border:1px solid #555}.fill{background:linear-gradient(90deg,#ffb400,#ffd84a)}.bar-meta{color:#ddd}#curPts{color:#ffc400;font-weight:900}.ring{background:conic-gradient(#ffc400 0deg,#3a2e00 0deg)}.ring-in{background:#000;color:#fff}.stat{position:relative;background:linear-gradient(135deg,#101010,#000);border:2px solid #ff1f1f;border-radius:12px;box-shadow:0 0 12px rgba(255,0,0,.5);padding:12px 52px 12px 12px}.stat .v{color:#ffc400}.stat .l{color:#fff}.si{position:absolute;right:12px;top:50%;margin-top:-16px;color:#ffc400}.si svg{width:32px;height:32px;display:block}.err{background:#1a0000;border-color:#ff2a2a;color:#ff9a9a}.foot-logo{display:block;height:44px;width:auto;margin:6px auto 0}@media (orientation:landscape) and (min-width:700px){.wrap{max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;align-items:start}.wrap>:nth-child(1){grid-column:1/-1}.wrap>:nth-child(2){grid-column:1;grid-row:2}.wrap>:nth-child(3){grid-column:1;grid-row:3}.wrap>:nth-child(4){grid-column:2;grid-row:2}.wrap>:nth-child(5){grid-column:2;grid-row:3}.wrap>:nth-child(6),.wrap>:nth-child(7){grid-column:1/-1}}</style></head>
+<body>
+<div class="orb a"></div>
+<div class="orb b"></div>
+
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="home.html">→ الرئيسية</a>
+    <div class="title">PLAYER PROFILE</div><button type="button" class="back" data-open-settings aria-label="Settings" style="cursor:pointer;font-family:inherit;padding:9px 12px"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+  </div>
+
+  <div class="card" style="--d:0ms">
+    <div class="hero">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <div class="name"><span id="name">...</span><img id="ownerBadge" src="images/FIRECLASH_OFFICIAL_OWNER_BADGE.png" alt="Official owner" hidden style="width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-inline-start:6px"><img id="titizeBadge" src="images/logo_sans_fond.png" alt="AL_TITIZE" hidden style="width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-inline-start:6px"></div>
+        <div class="sub">FREE FIRE RANKED</div>
+        <div class="uid-row"><span class="uid-label">المعرّف</span><span class="uid-val" id="uidVal" dir="ltr">—</span><button type="button" class="uid-copy" id="uidCopy">نسخ</button></div>
+        <span class="chip" id="levelChip">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card rank" style="--d:120ms">
+    <img class="badge" id="badge" alt="" onerror="this.style.display='none'">
+    <div class="rank-name" id="rankName">—</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="bar-meta"><span id="curPts">0 RP</span><span id="nextInfo">—</span></div>
+  </div>
+
+  <div class="card" style="--d:240ms">
+    <div class="ring-wrap">
+      <div class="ring" id="ring"><div class="ring-in" id="winRate">0%</div></div>
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:16px">نسبة الفوز</div>
+        <div class="sub" id="winSub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat" style="--d:320ms"><span class="si"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8 14 6 22l6-3 6 3-2-8z"/></svg></span><div class="v" id="sPts">0</div><div class="l">النقاط</div></div>
+    <div class="stat" style="--d:380ms"><span class="si"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.3 5.7 21l1.5-7L2 9.3l7-.8z"/></svg></span><div class="v" id="sPeak">0</div><div class="l">أعلى نقاط</div></div>
+    <div class="stat" style="--d:440ms"><span class="si"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 7h10a5 5 0 0 1 4.9 4l1 5a2.5 2.5 0 0 1-4.3 2L16 16H8l-2.6 2a2.5 2.5 0 0 1-4.3-2l1-5A5 5 0 0 1 7 7zM7.3 9h1.4v1.8h1.8v1.4H8.7V14H7.3v-1.8H5.5v-1.4h1.8zM16 10a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM14 12.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0z"/></svg></span><div class="v" id="sMatches">0</div><div class="l">المباريات</div></div>
+    <div class="stat" style="--d:500ms"><span class="si"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><div class="v" id="sWins">0</div><div class="l">الانتصارات</div></div>
+    <div class="stat" style="--d:560ms"><span class="si"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C7 2 3.5 5.6 3.5 10c0 2.6 1.2 4.6 3 5.8V19a1 1 0 0 0 1 1H9v2h2v-2h2v2h2v-2h1.5a1 1 0 0 0 1-1v-3.2c1.8-1.2 3-3.2 3-5.8C20.5 5.6 17 2 12 2zM6.5 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM13.5 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z"/></svg></span><div class="v" id="sLosses">0</div><div class="l">الهزائم</div></div>
+    <div class="stat" style="--d:620ms"><span class="si"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/></svg></span><div class="v" id="sDraws">0</div><div class="l">التعادل</div></div>
+  </div>
+
+  <div class="err" id="err" hidden></div><img class="foot-logo" src="images/Fore.png" alt="FIRECLASH">
+</div>
+
+<script>
+const API = 'https://a-l-titize-challenge.ethiodeploy.app';
+const $ = id => document.getElementById(id);
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lvlName = l => (String(l.rankKey) + ' ' + String(l.levelKey)).replace(/_/g, ' ').toUpperCase();
+
+function readName() {
+  const raw = localStorage.getItem('fireclash_user');
+  if (!raw) return 'لاعب';
+  try {
+    const u = JSON.parse(raw);
+    if (u && typeof u === 'object') return u.displayName || u.display_name || u.username || u.name || 'لاعب';
+    return String(u);
+  } catch (e) {
+    return raw;
+  }
+}
+
+function countUp(el, to) {
+  if (reduce) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), D = 1300;
+  function f(t) {
+    const p = Math.min(1, (t - t0) / D);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(to * e);
+    if (p < 1) requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+}
+
+function showErr(msg) {
+  const e = $('err');
+  e.textContent = msg;
+  e.hidden = false;
+}
+
+function setupUid(uid) {
+  if (!uid) {
+    try { const su = JSON.parse(localStorage.getItem('fireclash_user') || '{}'); uid = (su && su.id) || ''; } catch (e) {}
+  }
+  const v = $('uidVal'), b = $('uidCopy');
+  if (!uid) { v.textContent = '—'; b.hidden = true; return; }
+  const code = 'FC-' + String(uid).replace(/-/g, '').slice(0, 8).toUpperCase();
+  v.textContent = code;
+  b.onclick = function () {
+    const done = function () { b.textContent = 'تم النسخ'; setTimeout(function () { b.textContent = 'نسخ'; }, 1500); };
+    const fallback = function () {
+      const t = document.createElement('textarea');
+      t.value = code; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(t);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+    else fallback();
+  };
+}
+async function load() {
+  const token = localStorage.getItem('fireclash_access_token');
+  if (!token) {
+    showErr('لا توجد جلسة دخول. سجّل الدخول من الصفحة الرئيسية ثم عد لهذه الصفحة.');
+    return;
+  }
+  const h = { Authorization: 'Bearer ' + token };
+
+  const [sR, mR, lR] = await Promise.all([
+    fetch(API + '/seasons/me', { headers: h }),
+    fetch(API + '/stats/me', { headers: h }),
+    fetch(API + '/seasons/rank-ladder')
+  ]);
+  if (!sR.ok || !mR.ok || !lR.ok) throw new Error('HTTP ' + sR.status + ' / ' + mR.status + ' / ' + lR.status);
+
+  const season = ((await sR.json()).seasons || [])[0] || {};
+  const stats = ((await mR.json()).stats || [])[0] || {};
+  const ladder = ((await lR.json()).rankLevels || []).slice().sort((a, b) => num(a.displayOrder) - num(b.displayOrder));
+  if (!ladder.length) throw new Error('rank ladder empty');
+
+  const idx = Math.max(0, ladder.findIndex(l => l.id === season.currentRankLevelId));
+  const cur = ladder[idx];
+  const next = ladder[idx + 1] || null;
+
+  const points = num(season.points), peak = num(season.peakPoints);
+  const mp = num(stats.matchesPlayed), w = num(stats.wins), l = num(stats.losses), d = num(stats.draws);
+  const wr = mp ? Math.round(w / mp * 100) : 0;
+
+  let pct = 100, nextTxt = 'أعلى رتبة';
+  if (next) {
+    const a = num(cur.promotionPoints), b = num(next.promotionPoints);
+    pct = b > a ? Math.min(100, Math.max(0, (points - a) / (b - a) * 100)) : 100;
+    nextTxt = 'التالي: ' + lvlName(next) + ' · ' + fmt(Math.max(0, b - points)) + ' RP';
+  }
+
+  let owner = false; let titize = false; let uid = '';
+  try { const meR = await fetch(API + "/auth/me", { headers: h }); if (meR.ok) { const mu = (await meR.json()).user || {}; owner = !!mu.isOfficialOwner; titize = !!mu.titizeBadge; uid = mu.id || ''; } } catch (e) {}
+  const name = readName();
+  $('name').textContent = name;
+  $('ownerBadge').hidden = !owner; document.getElementById('titizeBadge').hidden = !titize;
+  setupUid(uid);
+  $('avatar').textContent = name.trim().charAt(0).toUpperCase() || '?';
+  $('levelChip').textContent = 'المرحلة ' + cur.displayOrder + ' / 33';
+  $('badge').src = 'images/' + cur.displayOrder + '.jpg';
+  $('rankName').textContent = lvlName(cur);
+  $('curPts').textContent = fmt(points) + ' RP';
+  $('nextInfo').textContent = nextTxt;
+
+  setTimeout(() => { $('fill').style.width = pct + '%'; }, 200);
+
+  $('winSub').textContent = fmt(w) + ' فوز من ' + fmt(mp) + ' مباراة';
+  setTimeout(() => {
+    $('ring').style.background = 'conic-gradient(#ffc400 ' + (wr * 3.6) + 'deg, #3a2e00 0deg)';
+  }, 300);
+  $('winRate').textContent = wr + '%';
+
+  countUp($('sPts'), points);
+  countUp($('sPeak'), peak);
+  countUp($('sMatches'), mp);
+  countUp($('sWins'), w);
+  countUp($('sLosses'), l);
+  countUp($('sDraws'), d);
+}
+
+load().catch(e => showErr('تعذّر تحميل البيانات: ' + e.message));
+</script>
+<script src="fc-music.js"></script>
+<script src="fc-settings.js"></script>
+<script src="fc-version.js"></script>
+</body>
+</html>

@@ -1,0 +1,1978 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff4ea">
+  <title>المباراة المصنّفة | FIRECLASH</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff7ef;
+      --ink: #1d1426;
+      --muted: #7b6f80;
+      --line: rgba(255, 120, 40, .18);
+      --card: rgba(255, 255, 255, .92);
+      --orange: #ff5a1f;
+      --orange-2: #ff9a2e;
+      --gold: #ffb400;
+      --green: #12b77a;
+      --red: #ff2d55;
+      --shadow-soft: 0 18px 44px -18px rgba(255, 90, 31, .32), 0 6px 16px rgba(40, 20, 10, .06);
+      --spring: cubic-bezier(.34, 1.56, .64, 1);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { background: var(--bg); }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(165deg, #fffaf4 0%, #ffe9d6 48%, #fff4ea 100%);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    button, a { font: inherit; }
+    button { color: inherit; }
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(48px);
+      opacity: .55;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .orb-a {
+      width: 46vw; height: 46vw; right: -10vw; top: -14vw;
+      background: radial-gradient(circle, #ff8a3d, rgba(255, 138, 61, 0) 70%);
+    }
+    .orb-b {
+      width: 40vw; height: 40vw; left: -12vw; bottom: -12vw;
+      background: radial-gradient(circle, #ffc84a, rgba(255, 200, 74, 0) 70%);
+      animation-duration: 18s;
+    }
+    .orb-c {
+      width: 26vw; height: 26vw; left: 40%; top: 30%;
+      background: radial-gradient(circle, rgba(255, 90, 31, .45), transparent 70%);
+      animation-duration: 11s;
+      opacity: .35;
+    }
+    .beam {
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 60%;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+      transform: rotate(18deg);
+      opacity: .5;
+      animation: beam 7s ease-in-out infinite;
+    }
+    .spark {
+      position: absolute;
+      bottom: -12px;
+      left: var(--x);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange-2);
+      box-shadow: 0 0 10px var(--orange-2);
+      opacity: 0;
+      animation: spark 6s linear var(--d) infinite;
+    }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(3vw, -2vw, 0) scale(1.12); }
+    }
+    @keyframes beam {
+      0% { left: -40%; }
+      60%, 100% { left: 130%; }
+    }
+    @keyframes spark {
+      0% { transform: translateY(0) scale(.6); opacity: 0; }
+      15% { opacity: .9; }
+      100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px) scale(.97); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes sheen {
+      0% { left: -60%; }
+      55%, 100% { left: 130%; }
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 8px 18px -6px rgba(255, 61, 26, .45); }
+      50% { box-shadow: 0 10px 26px -4px rgba(255, 61, 26, .75); }
+    }
+    @keyframes ping {
+      0% { box-shadow: 0 0 0 0 rgba(18, 183, 122, .6); }
+      100% { box-shadow: 0 0 0 10px rgba(18, 183, 122, 0); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(.94); opacity: .7; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes urgentShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px) rotate(-.3deg); }
+      75% { transform: translateX(3px) rotate(.3deg); }
+    }
+    @keyframes pick {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    @keyframes pop {
+      0% { transform: scale(.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @keyframes trophy {
+      0% { transform: scale(0) rotate(-30deg); }
+      70% { transform: scale(1.15) rotate(6deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      width: min(1420px, 100%);
+      min-height: 100vh;
+      margin: auto;
+      padding: 20px clamp(16px, 3.2vw, 44px) 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 56px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      animation: fadeDown .6s both;
+    }
+    .brand {
+      font-size: 27px;
+      font-weight: 950;
+      letter-spacing: 1px;
+      direction: ltr;
+      white-space: nowrap;
+      color: var(--ink);
+      text-shadow: 0 2px 0 rgba(255, 90, 31, .18);
+    }
+    .brand span {
+      background: linear-gradient(90deg, #ff5a1f, #ffb400);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .rank-badge, .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .rank-badge {
+      color: #fff;
+      background: linear-gradient(120deg, #ff7a1a, #ff3d1a);
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12);
+      animation: glowPulse 2.6s ease-in-out infinite;
+    }
+    .mode-badge {
+      color: #7a3412;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .8);
+      box-shadow: 0 6px 14px -8px rgba(255, 90, 31, .4);
+    }
+    .back-button, .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 9px 16px;
+      color: #5c3519;
+      background: rgba(255, 255, 255, .85);
+      box-shadow: 0 4px 0 rgba(255, 120, 40, .18);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .18s var(--spring), box-shadow .18s ease, background .18s ease;
+    }
+    .back-button:hover, .secondary-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(255, 120, 40, .2), 0 10px 20px -10px rgba(255, 90, 31, .5);
+    }
+    .back-button:active, .secondary-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(255, 120, 40, .2);
+    }
+    .primary-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 24px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff8a2a, #ff4d1a);
+      box-shadow: 0 6px 0 #c83a0e, 0 14px 26px -8px rgba(255, 77, 26, .6), inset 0 2px 0 rgba(255, 255, 255, .35);
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .15s var(--spring), box-shadow .15s ease;
+    }
+    .primary-button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+      animation: sheen 3.2s ease-in-out infinite;
+    }
+    .primary-button:hover { transform: translateY(-2px); }
+    .primary-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #c83a0e, 0 6px 12px -6px rgba(255, 77, 26, .6), inset 0 2px 0 rgba(255, 255, 255, .35);
+    }
+    .primary-button:disabled { opacity: .6; cursor: not-allowed; }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(255, 154, 46, .7);
+      outline-offset: 3px;
+    }
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 24px 0 18px;
+      animation: fadeUp .7s .05s both;
+    }
+    .intro-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 8px;
+      color: #e0520f;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .3px;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: ping 1.8s infinite;
+    }
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 36px);
+      font-weight: 950;
+      letter-spacing: -.5px;
+      background: linear-gradient(90deg, #1d1426 30%, #d9430d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .intro-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(265px, .72fr);
+      align-items: stretch;
+      gap: 18px;
+    }
+    .game-layout:not([hidden]) .question-panel {
+      animation: rise .7s var(--spring) both;
+    }
+    .game-layout:not([hidden]) .side-panel > * {
+      animation: rise .7s var(--spring) both;
+    }
+    .game-layout:not([hidden]) .side-panel > :nth-child(2) { animation-delay: .1s; }
+    .game-layout:not([hidden]) .side-panel > :nth-child(3) { animation-delay: .2s; }
+    .panel {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(255, 154, 46, .16), transparent 45%),
+        var(--card);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+    }
+    .question-panel {
+      display: flex;
+      min-height: 520px;
+      flex-direction: column;
+      padding: clamp(18px, 2.6vw, 30px);
+      overflow: hidden;
+    }
+    .progress-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .progress-caption {
+      display: grid;
+      gap: 4px;
+    }
+    .progress-caption span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .progress-caption strong {
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(18, 183, 122, .25);
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: #0c8f5e;
+      background: rgba(18, 183, 122, .12);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .progress-track {
+      position: relative;
+      height: 14px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #ffe2cc;
+      box-shadow: inset 0 2px 4px rgba(120, 50, 10, .15);
+    }
+    .progress-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(90deg, transparent 0 calc(6.666% - 2px), rgba(255, 255, 255, .9) calc(6.666% - 2px) 6.666%);
+    }
+    .progress-fill {
+      position: relative;
+      width: 0;
+      height: 100%;
+      overflow: hidden;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffd000, #ff9a2e 55%, #ff4d1a);
+      box-shadow: 0 0 18px rgba(255, 120, 40, .55), inset 0 2px 0 rgba(255, 255, 255, .45);
+      transition: width .6s var(--spring);
+    }
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -50%;
+      width: 45%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent);
+      animation: sheen 2.4s ease-in-out infinite;
+    }
+    .question-card {
+      flex: 1;
+      margin-top: 22px;
+      border: 1px solid rgba(255, 120, 40, .14);
+      border-radius: 20px;
+      padding: clamp(18px, 2.3vw, 26px);
+      background: linear-gradient(180deg, #ffffff, #fff8f2);
+      box-shadow: inset 0 1px 0 #fff, 0 10px 24px -18px rgba(255, 90, 31, .4);
+    }
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #e0520f;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .question-meta span:last-child {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .question-title {
+      min-height: 76px;
+      margin: 22px 0 12px;
+      font-size: clamp(21px, 2.8vw, 30px);
+      font-weight: 900;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      animation: fadeUp .5s both;
+    }
+    .question-hint {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .option-button {
+      position: relative;
+      display: flex;
+      min-height: 76px;
+      overflow: hidden;
+      align-items: center;
+      gap: 14px;
+      border: 2px solid rgba(255, 120, 40, .2);
+      border-radius: 18px;
+      padding: 12px 16px;
+      color: var(--ink);
+      background: linear-gradient(180deg, #ffffff, #fff6ee);
+      box-shadow: 0 6px 0 rgba(255, 120, 40, .22), 0 12px 22px -14px rgba(255, 90, 31, .45);
+      text-align: right;
+      cursor: pointer;
+      transition: transform .18s var(--spring), box-shadow .18s ease, border-color .18s ease, background .18s ease;
+      animation: rise .55s var(--spring) backwards;
+    }
+    .option-button:nth-child(1) { animation-delay: .08s; }
+    .option-button:nth-child(2) { animation-delay: .16s; }
+    .option-button:nth-child(3) { animation-delay: .24s; }
+    .option-button:nth-child(4) { animation-delay: .32s; }
+    .option-button::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .85) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform .6s ease;
+    }
+    .option-button:hover:not(:disabled)::before { transform: translateX(120%); }
+    .option-button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: rgba(255, 120, 40, .6);
+      box-shadow: 0 9px 0 rgba(255, 120, 40, .25), 0 18px 28px -14px rgba(255, 90, 31, .6);
+    }
+    .option-button:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(255, 120, 40, .25);
+    }
+    .option-button:disabled { cursor: wait; opacity: .7; }
+    .option-button.selected {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(180deg, #ff9a2e, #ff4d1a);
+      box-shadow: 0 6px 0 #c83a0e, 0 18px 30px -12px rgba(255, 77, 26, .7);
+      opacity: 1;
+      animation: pick .45s var(--spring) both;
+    }
+    .option-key {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 13px;
+      color: #fff;
+      background: linear-gradient(180deg, #ffb347, #ff7a1a);
+      box-shadow: 0 4px 0 #c24d0c, inset 0 2px 0 rgba(255, 255, 255, .4);
+      font-size: 14px;
+      font-weight: 900;
+      direction: ltr;
+      transition: transform .2s var(--spring);
+    }
+    .option-button:hover:not(:disabled) .option-key {
+      transform: rotate(-8deg) scale(1.08);
+    }
+    .option-button.selected .option-key {
+      color: #ff4d1a;
+      background: #fff;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, .15);
+    }
+    .option-text {
+      position: relative;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .feedback {
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.7;
+      animation: rise .4s var(--spring) both;
+    }
+    .feedback.pending {
+      border: 1px solid rgba(255, 154, 46, .35);
+      color: #9a3d0c;
+      background: rgba(255, 154, 46, .14);
+    }
+    .question-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      color: #a08c7a;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .4px;
+    }
+    .side-panel {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+    .side-card {
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 22px;
+      padding: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+    }
+    .side-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #5c3519;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .timer-card {
+      display: grid;
+      justify-items: center;
+      padding: 18px 18px 16px;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 154, 46, .28), transparent 60%),
+        var(--card);
+    }
+    .timer-wrap {
+      position: relative;
+      display: grid;
+      width: 160px;
+      height: 160px;
+      margin: 8px 0 6px;
+      place-items: center;
+    }
+    .timer-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 154, 46, .22), transparent 70%);
+      animation: breathe 2.2s ease-in-out infinite;
+    }
+    .timer-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform: rotate(-90deg);
+    }
+    .timer-track {
+      fill: rgba(255, 255, 255, .7);
+      stroke: #ffe2cc;
+      stroke-width: 9;
+    }
+    .timer-progress {
+      fill: none;
+      stroke: url(#timerGrad);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 301.59;
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 6px rgba(255, 120, 40, .55));
+      transition: stroke-dashoffset .2s linear;
+    }
+    .timer-progress.urgent {
+      stroke: var(--red);
+      filter: drop-shadow(0 0 8px rgba(255, 45, 85, .7));
+    }
+    .timer-number {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+    }
+    .timer-number strong {
+      color: var(--ink);
+      font-size: 50px;
+      font-weight: 950;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 0 rgba(255, 120, 40, .18);
+    }
+    .timer-number span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .timer-message {
+      min-height: 20px;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .timer-card:has(.timer-progress.urgent) {
+      border-color: rgba(255, 45, 85, .35);
+      animation: urgentShake .45s ease-in-out infinite;
+    }
+    .timer-card:has(.timer-progress.urgent) .timer-number strong,
+    .timer-card:has(.timer-progress.urgent) .timer-message {
+      color: var(--red);
+    }
+    .stats-card { padding: 18px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      display: grid;
+      gap: 6px;
+      border: 1px solid rgba(255, 120, 40, .14);
+      border-radius: 16px;
+      padding: 14px 12px;
+      background: linear-gradient(180deg, #fff, #fff4ea);
+      box-shadow: 0 5px 0 rgba(255, 120, 40, .12);
+    }
+    .stat-box strong {
+      color: #e0520f;
+      font-size: 26px;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      animation: pop .5s var(--spring) both;
+    }
+    .stat-box span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .guide-card { padding: 16px 18px; }
+    .guide-card p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.9;
+    }
+    .state-card, .result-card {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 100%);
+      min-height: 340px;
+      margin: 45px auto 0;
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 28px;
+      padding: clamp(24px, 5vw, 42px);
+      background:
+        radial-gradient(ellipse at 90% 0%, rgba(255, 154, 46, .28), transparent 50%),
+        var(--card);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      animation: rise .7s var(--spring) both;
+    }
+    .loader {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 20px;
+      border: 5px solid #ffe2cc;
+      border-top-color: #ff5a1f;
+      border-right-color: #ffb400;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    .state-card h2, .result-card h2 {
+      margin: 8px 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 950;
+    }
+    .state-card p, .result-card p {
+      max-width: 530px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.9;
+    }
+    .state-card p.eyebrow, .result-card p.eyebrow {
+      max-width: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 0 0 8px;
+      color: #e0520f;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .state-icon {
+      display: grid;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 16px;
+      place-items: center;
+      border-radius: 20px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff5d6e, #ff2d55);
+      box-shadow: 0 6px 0 #b81435, 0 14px 24px -10px rgba(255, 45, 85, .6);
+      font-size: 28px;
+      font-weight: 900;
+      animation: wobble 1.6s ease-in-out infinite;
+    }
+    .state-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .result-medal {
+      display: grid;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 18px;
+      place-items: center;
+      border-radius: 26px;
+      font-size: 40px;
+      background: linear-gradient(180deg, #ffe38a, #ffb400);
+      box-shadow: 0 7px 0 #d68a00, 0 18px 30px -10px rgba(255, 180, 0, .7);
+      animation: trophy 1.2s var(--spring) both, float 3s ease-in-out 1.2s infinite;
+    }
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 26px 0 18px;
+    }
+    .result-stat {
+      border: 1px solid rgba(255, 120, 40, .14);
+      border-radius: 18px;
+      padding: 16px 8px;
+      background: linear-gradient(180deg, #fff, #fff4ea);
+      box-shadow: 0 5px 0 rgba(255, 120, 40, .12);
+      animation: rise .6s var(--spring) backwards;
+    }
+    .result-stat:nth-child(2) { animation-delay: .1s; }
+    .result-stat:nth-child(3) { animation-delay: .2s; }
+    .result-stat strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #e0520f;
+      font-size: 24px;
+      font-weight: 950;
+    }
+    .result-stat span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .result-status {
+      margin: 10px 0 22px;
+      color: #c2410c;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .setup-overlay, .calculation-overlay {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(255, 247, 239, .7);
+      backdrop-filter: blur(10px);
+    }
+    .setup-overlay { z-index: 21; }
+    .calculation-dialog {
+      width: min(440px, 100%);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 26px;
+      padding: 30px 24px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 154, 46, .3), transparent 60%),
+        #fff;
+      box-shadow: 0 30px 70px -20px rgba(255, 90, 31, .45);
+      text-align: center;
+      animation: rise .5s var(--spring) both;
+    }
+    .calculation-spinner {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 19px;
+      border: 6px solid #ffe2cc;
+      border-top-color: #ff5a1f;
+      border-right-color: #ffb400;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    .calculation-dialog p.eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      max-width: none;
+      margin: 0 0 8px;
+      color: #e0520f;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .calculation-dialog h2 {
+      margin: 8px 0 10px;
+      font-size: 26px;
+      font-weight: 950;
+    }
+    .calculation-dialog p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.9;
+    }
+    .calculation-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0 15px;
+      border: 1px solid rgba(255, 154, 46, .3);
+      border-radius: 16px;
+      padding: 10px 16px;
+      color: #9a3d0c;
+      background: rgba(255, 154, 46, .12);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .calculation-clock strong {
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+    .calculation-note {
+      display: block;
+      color: #a08c7a;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .toast {
+      position: fixed;
+      z-index: 30;
+      left: 50%;
+      bottom: 24px;
+      width: max-content;
+      max-width: calc(100% - 30px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 20px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 18px 40px -14px rgba(255, 90, 31, .45);
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 24px) scale(.96);
+      transition: opacity .25s ease, transform .4s var(--spring);
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .toast.success {
+      border-color: rgba(18, 183, 122, .45);
+      color: #0a7a50;
+      background: #effcf6;
+    }
+    .toast.error {
+      border-color: rgba(255, 45, 85, .4);
+      color: #b3123a;
+      background: #fff1f3;
+    }
+    @media (max-width: 900px) {
+      .game-layout { grid-template-columns: 1fr; }
+      .side-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timer-card { grid-column: 1 / -1; }
+      .timer-wrap { width: 136px; height: 136px; }
+      .question-panel { min-height: 0; }
+    }
+    @media (max-width: 560px) {
+      .page-shell { padding: 14px 13px 22px; }
+      .topbar { align-items: flex-start; }
+      .brand { font-size: 21px; }
+      .top-actions { gap: 7px; }
+      .rank-badge { min-height: 35px; padding: 6px 9px; font-size: 11px; }
+      .back-button { min-height: 36px; padding: 7px 9px; font-size: 11px; }
+      .intro { align-items: flex-start; flex-direction: column; gap: 11px; }
+      .game-layout { gap: 12px; }
+      .question-panel { padding: 15px; border-radius: 20px; }
+      .question-card { margin-top: 17px; padding: 15px; }
+      .question-title { min-height: 0; margin-top: 17px; font-size: 21px; }
+      .options-grid, .side-panel { grid-template-columns: 1fr; }
+      .timer-card { grid-column: auto; }
+      .option-button { min-height: 64px; }
+      .question-footer { flex-direction: column; }
+      .side-card { padding: 15px; }
+      .result-stats { gap: 6px; }
+      .result-stat strong { font-size: 18px; }
+      .result-stat span { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }  .pr-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#fff1e0 0%,rgba(255,247,239,.96) 55%,#fff7ef 100%);animation:prFadeIn .3s ease forwards;cursor:pointer;overflow:hidden}
+.pr-overlay.out{animation:prFadeOut .35s ease forwards}
+.pr-stage{position:relative;width:300px;height:300px;flex:0 0 auto}
+.pr-badge{position:absolute;left:50%;top:50%;width:200px;height:200px;margin-left:-100px;margin-top:-100px;border-radius:32px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:26px;font-weight:900;letter-spacing:1px;opacity:0;box-shadow:0 0 0 6px rgba(255,255,255,.7),0 22px 60px rgba(255,90,31,.55)}
+.pr-old{background:linear-gradient(145deg,#ffffff,#ffe6d2);animation:prOldIn .5s cubic-bezier(.2,1.6,.4,1) .05s forwards,prShake .5s ease-in-out .6s both}
+.pr-old.burst{animation:prBurst .25s ease-in forwards}
+.pr-new{background:linear-gradient(145deg,#ffffff,#ffe9b8);box-shadow:0 0 0 6px rgba(255,255,255,.8),0 26px 80px rgba(255,154,46,.75)}
+.pr-new.go{animation:prRise .9s cubic-bezier(.2,1.5,.4,1) forwards}
+.pr-ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin-left:-100px;margin-top:-100px;border-radius:50%;border:4px solid #ffb400;opacity:0;pointer-events:none}
+.pr-ring.go{animation:prRing .9s ease-out forwards}
+.pr-ring.go.r2{animation-delay:.15s}
+.pr-shard{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);margin-top:calc(var(--h) / -2);box-shadow:0 0 14px rgba(255,154,46,.6);pointer-events:none;animation:prShard .9s cubic-bezier(.15,.7,.25,1) forwards}
+.pr-spark{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin-left:calc(var(--s) / -2);margin-top:calc(var(--s) / -2);border-radius:50%;background:#ffb400;box-shadow:0 0 12px #ff9a2e;pointer-events:none;animation:prSpark .9s ease-out forwards}
+.pr-title{margin-top:18px;font-size:44px;font-weight:900;color:#ff5a1f;letter-spacing:3px;opacity:0;text-shadow:0 6px 28px rgba(255,90,31,.35)}
+.pr-title.show{animation:prTitle .7s cubic-bezier(.2,1.4,.4,1) forwards}
+.pr-route{margin-top:8px;font-size:20px;font-weight:800;color:#1d1426;opacity:0}
+.pr-route.show{animation:prTitle .7s cubic-bezier(.2,1.4,.4,1) .15s forwards}
+.pr-badge img{width:90%;height:90%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(255,90,31,.35))}
+@keyframes prFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes prFadeOut{to{opacity:0}}
+@keyframes prOldIn{from{opacity:0;transform:scale(.3) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes prShake{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(-9px,3px) rotate(-3deg)}30%{transform:translate(9px,-3px) rotate(3deg)}45%{transform:translate(-8px,2px) rotate(-2deg)}60%{transform:translate(8px,-2px) rotate(2deg)}80%{transform:translate(-4px,1px)}}
+@keyframes prBurst{to{transform:scale(1.35);opacity:0;filter:blur(8px)}}
+@keyframes prShard{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.3)}}
+@keyframes prSpark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+@keyframes prRing{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes prRise{0%{opacity:0;transform:translateY(480px) scale(.6) rotate(-10deg)}60%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes prTitle{from{opacity:0;transform:translateY(30px) scale(.7)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .pr-shard,.pr-spark,.pr-ring{display:none!important}
+  .pr-old,.pr-new,.pr-title,.pr-route,.pr-overlay{animation-duration:.01ms!important;animation-delay:0ms!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .page-shell{padding:8px 16px 14px;min-height:0}
+  .topbar{min-height:40px;padding-bottom:8px}
+  .brand{font-size:20px}
+  .intro{gap:8px}
+  .game-layout{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:10px}
+  .side-panel{grid-template-columns:1fr;gap:8px}
+  .timer-card{grid-column:auto;padding:8px}
+  .timer-wrap{width:96px;height:96px;margin:2px 0}
+  .side-card{padding:10px;border-radius:16px;backdrop-filter:none}
+  .question-panel{padding:12px;border-radius:18px;min-height:0}
+  .question-card{margin-top:10px;padding:12px}
+  .question-title{min-height:0;margin-top:10px;font-size:18px}
+  .option-button{min-height:50px}
+}
+/* fc-phone-fix */
+#pingBadge{direction:ltr;unicode-bidi:isolate}
+@media (orientation:landscape) and (max-height:520px){
+  .topbar{min-height:34px;padding-bottom:4px}
+  .rank-badge,.mode-badge{min-height:30px;padding:4px 12px;font-size:12px}
+  .back-button{min-height:32px;padding:5px 12px}
+  .intro{margin:4px 0 8px}
+  .intro-label{margin:0 0 2px}
+  .intro h1{font-size:18px}
+  .intro-note,.question-hint{display:none}
+}
+/* fc-phone-anim */
+@media (orientation:landscape) and (max-height:520px){
+.orb,
+.beam,
+.spark,
+.rank-badge,
+.primary-button::after,
+.live-dot,
+.progress-fill::after,
+.timer-wrap::before,
+.state-icon{animation:none!important}
+.panel,
+.side-card,
+.setup-overlay, .calculation-overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+</style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="beam"></span>
+    <span class="spark" style="--x:6%;--d:0s"></span>
+    <span class="spark" style="--x:19%;--d:2.2s"></span>
+    <span class="spark" style="--x:37%;--d:1s"></span>
+    <span class="spark" style="--x:58%;--d:3.4s"></span>
+    <span class="spark" style="--x:74%;--d:.6s"></span>
+    <span class="spark" style="--x:89%;--d:2.8s"></span>
+  </div>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">FIRE<span>CLASH</span></div>
+      <div class="top-actions">
+        <span class="rank-badge" id="rankBadge">&#x1F525; --</span>
+        <span class="rank-badge" id="pingBadge">-- ms</span>
+        <button class="back-button" id="exitButton" type="button">العودة للرتب</button>
+      </div>
+    </header>
+    <section class="intro">
+      <div>
+        <p class="intro-label"><span class="live-dot"></span> تحدي الرتب المباشر</p>
+        <h1>ركّز، أجب، وارتقِ إلى القمة</h1>
+        <p class="intro-note">15 سؤالًا — 90 ثانية لكل سؤال — إجاباتك تُسجّل مباشرة.</p>
+      </div>
+      <span class="mode-badge">⚔️ مباراة فردية · <span id="modeRank">--</span></span>
+    </section>
+    <main class="game-layout" id="gameLayout" hidden>
+      <section class="question-panel panel">
+        <div class="progress-heading">
+          <div class="progress-caption">
+            <span>تقدم المباراة</span>
+            <strong id="questionCounter">السؤال 01 / 15</strong>
+          </div>
+          <span class="live-badge"><span class="live-dot"></span> مباراة مباشرة</span>
+        </div>
+        <div class="progress-track" id="progressTrack" role="progressbar"
+             aria-label="تقدم الأسئلة" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <article class="question-card">
+          <div class="question-meta">
+            <span>◈ سؤال التحدي</span>
+            <span id="questionTag">--</span>
+          </div>
+          <h2 class="question-title" id="questionText">جارٍ تحميل السؤال...</h2>
+          <p class="question-hint">اختر إجابة واحدة. يبدأ احتساب الوقت من لحظة ظهور السؤال.</p>
+          <div class="options-grid" id="optionsGrid"></div>
+          <div class="feedback pending" id="feedback" role="status" aria-live="polite" hidden>
+            <span id="feedbackText"></span>
+          </div>
+        </article>
+        <footer class="question-footer">
+          <span>FIRECLASH RANKED</span>
+          <span>يُعتمد الوقت والنتيجة من الخادم</span>
+        </footer>
+      </section>
+      <aside class="side-panel">
+        <section class="side-card timer-card">
+          <div class="side-heading"><span>الوقت المتبقي</span><span>⏱</span></div>
+          <div class="timer-wrap">
+            <svg class="timer-svg" viewBox="0 0 112 112" aria-hidden="true">
+              <defs>
+                <linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffd000"></stop>
+                  <stop offset="1" stop-color="#ff4d1a"></stop>
+                </linearGradient>
+              </defs>
+              <circle class="timer-track" cx="56" cy="56" r="48"></circle>
+              <circle class="timer-progress" id="timerProgress" cx="56" cy="56" r="48"></circle>
+            </svg>
+            <div class="timer-number">
+              <strong id="timerValue">90</strong>
+              <span>ثانية</span>
+            </div>
+          </div>
+          <div class="timer-message" id="timerMessage">لديك الوقت للتفكير</div>
+        </section>
+        <section class="side-card stats-card">
+          <div class="side-heading"><span>أداؤك في المباراة</span><span>◈</span></div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <strong id="correctCount">0</strong>
+              <span>إجابات صحيحة</span>
+            </div>
+            <div class="stat-box">
+              <strong id="answeredCount">0 / 15</strong>
+              <span>أسئلة أُجيبت</span>
+            </div>
+          </div>
+        </section>
+        <section class="side-card guide-card">
+          <div class="side-heading"><span>تذكّر</span><span>✦</span></div>
+          <p>اختر الإجابة قبل انتهاء المؤقّت. إذا انتهى الوقت، يُسجّل السؤال تلقائيًا دون إجابة.</p>
+        </section>
+      </aside>
+    </main>
+    <section class="state-card" id="loadingState" aria-live="polite">
+      <div class="loader" aria-hidden="true"></div>
+      <p class="eyebrow">جارٍ تجهيز المباراة</p>
+      <h2>نجهز أسئلتك...</h2>
+      <p id="loadingMessage">نختار 15 سؤالًا من مجموعة رتبتك الحالية المنشورة.</p>
+    </section>
+    <section class="state-card" id="errorState" hidden>
+      <div class="state-icon">!</div>
+      <p class="eyebrow">تعذر بدء المباراة</p>
+      <h2 id="errorTitle">حدث خطأ</h2>
+      <p id="errorMessage"></p>
+      <div class="state-actions">
+        <button class="primary-button" id="retryButton" type="button">إعادة المحاولة</button>
+        <a class="secondary-button" href="index.html">العودة لتسجيل الدخول</a>
+        <a class="secondary-button" href="ranks.html">العودة للرتب</a>
+      </div>
+    </section>
+    <section class="result-card" id="resultsScreen" hidden>
+      <div class="result-medal">🏆</div>
+      <p class="eyebrow">اكتمل التحدي</p>
+      <h2 id="resultTitle">انتهت المباراة</h2>
+      <p>تم اعتماد إجاباتك ونتيجة المباراة.</p>
+      <div class="result-stats">
+        <div class="result-stat">
+          <strong id="resultCorrect">0 / 15</strong>
+          <span>إجابات صحيحة</span>
+        </div>
+        <div class="result-stat">
+          <strong id="resultPoints">—</strong>
+          <span>تغيّر النقاط</span>
+        </div>
+        <div class="result-stat">
+          <strong id="resultTotalPoints">—</strong>
+          <span>إجمالي النقاط</span>
+        </div>
+      </div>
+      <div class="result-status" id="resultStatus">تم اعتماد النتيجة</div>
+      <a class="primary-button" href="ranks.html">العودة إلى صفحة الرتب</a>
+    </section>
+  </div>
+  <div class="setup-overlay" id="setupOverlay" hidden>
+    <section class="calculation-dialog setup-dialog" role="dialog" aria-modal="true"
+             aria-labelledby="setupTitle" aria-live="polite">
+      <div class="calculation-spinner" aria-hidden="true"></div>
+      <p class="eyebrow">بدء المباراة</p>
+      <h2 id="setupTitle">جارٍ تجهيز المباراة</h2>
+      <p>نرسل طلب بدء المباراة إلى الخادم وننتظر وصول الأسئلة.</p>
+      <div class="calculation-clock">
+        <span>الوقت المنقضي</span>
+        <strong id="setupElapsed">00:00</strong>
+      </div>
+      <small class="calculation-note">الوقت يشمل الاتصال بين المتصفح والخادم.</small>
+    </section>
+  </div>
+  <div class="calculation-overlay" id="calculationOverlay" hidden>
+    <section class="calculation-dialog" role="dialog" aria-modal="true"
+             aria-labelledby="calculationTitle" aria-live="polite">
+      <div class="calculation-spinner" aria-hidden="true"></div>
+      <p class="eyebrow">اكتملت الأسئلة</p>
+      <h2 id="calculationTitle">جارٍ احتساب نتيجتك</h2>
+      <p>نعتمد إجاباتك ونحسب نقاط المباراة ورتبتك.</p>
+      <div class="calculation-clock">
+        <span>الوقت المنقضي</span>
+        <strong id="calculationElapsed">00:00</strong>
+      </div>
+      <small class="calculation-note">ستظهر نتيجتك تلقائيًا عند وصولها من الخادم.</small>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>  <script>
+    (() => {
+      "use strict";
+
+      const API_BASE = "https://a-l-titize-challenge.ethiodeploy.app";
+      const requestedGroupId = new URLSearchParams(window.location.search).get("groupId");
+      const groupId = requestedGroupId && requestedGroupId.trim()
+        ? requestedGroupId.trim()
+        : null;
+      const $ = (id) => document.getElementById(id);
+
+      let session = null;
+      let rankTag = "--";
+      let currentQuestion = null;
+      let timerInterval = null;
+      let toastTimeout = null;
+      let requestBusy = false;
+      let setupRequestBusy = false;
+      let setupInterval = null;
+      let setupStartedAt = 0;      let calculationInterval = null;
+      let calculationStartedAt = 0;
+
+
+      function stopTimer() {
+        if (timerInterval !== null) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function hideCalculationOverlay() {
+        if (calculationInterval !== null) {
+          window.clearInterval(calculationInterval);
+          calculationInterval = null;
+        }
+        $("calculationOverlay").hidden = true;
+      }
+
+      function showCalculationOverlay() {
+        if (calculationInterval !== null) {
+          window.clearInterval(calculationInterval);
+        }
+
+        calculationStartedAt = Date.now();
+        $("calculationOverlay").hidden = false;
+
+        const updateElapsed = () => {
+          const elapsed = Math.floor((Date.now() - calculationStartedAt) / 1000);
+          const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
+          const seconds = String(elapsed % 60).padStart(2, "0");
+          $("calculationElapsed").textContent = minutes + ":" + seconds;
+        };
+
+        updateElapsed();
+        calculationInterval = window.setInterval(updateElapsed, 1000);
+      }
+      function stopSetupClock() {
+        if (setupInterval !== null) {
+          window.clearInterval(setupInterval);
+          setupInterval = null;
+        }
+      }
+
+      function hideSetupOverlay() {
+        const wasVisible = !$("setupOverlay").hidden;
+        stopSetupClock();
+        $("setupOverlay").hidden = true;
+
+        if (!wasVisible || setupStartedAt === 0) return null;
+
+        const elapsedSeconds = Math.max(0, (Date.now() - setupStartedAt) / 1000);
+        setupStartedAt = 0;
+        return elapsedSeconds;
+      }
+
+      function showSetupOverlay() {
+        stopSetupClock();
+        setupStartedAt = Date.now();
+        $("setupOverlay").hidden = false;
+
+        const updateElapsed = () => {
+          const elapsed = Math.floor((Date.now() - setupStartedAt) / 1000);
+          const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
+          const seconds = String(elapsed % 60).padStart(2, "0");
+          $("setupElapsed").textContent = minutes + ":" + seconds;
+        };
+
+        updateElapsed();
+        setupInterval = window.setInterval(updateElapsed, 1000);
+      }
+      function showLoading(message) {
+        hideSetupOverlay();
+        hideCalculationOverlay();
+        stopTimer();
+        $("loadingMessage").textContent = message;
+        $("loadingState").hidden = false;
+        $("errorState").hidden = true;
+        $("gameLayout").hidden = true;
+        $("resultsScreen").hidden = true;
+      }
+
+      function showError(title, message) {
+        hideSetupOverlay();
+        hideCalculationOverlay();
+        stopTimer();
+        $("errorTitle").textContent = title;
+        $("errorMessage").textContent = message;
+        $("loadingState").hidden = true;
+        $("gameLayout").hidden = true;
+        $("resultsScreen").hidden = true;
+        $("errorState").hidden = false;
+      }
+
+      function friendlyError(error) {
+        const messages = {
+          rate_limited: "وصل الخادم حدّ الطلبات خلال وقت قصير. انتظر قليلًا قبل إعادة المحاولة.",
+          unauthorized: "لم نجد جلسة دخول صالحة. ارجع إلى صفحة الدخول ثم سجّل دخولك.",
+          account_not_active: "هذا الحساب غير نشط، لذلك لا يمكن بدء مباراة.",
+          another_game_session_is_in_progress: "لديك مباراة مصنّفة غير مكتملة. ارجع للرتب وابدأ المستوى الجاري لاستكمالها.",
+          group_is_not_players_current_rank_level: "المجموعة لا تطابق رتبتك الحالية. ارجع إلى صفحة الرتب",
+          published_group_or_active_season_not_found: "لم نجد مجموعة أسئلة منشورة للموسم النشط.",
+          question_group_incomplete: "مجموعة الأسئلة غير مكتملة ولا يمكن بدء المباراة.",
+          not_enough_questions_for_ranked_session: "لا تتوفر 15 سؤالًا لبدء هذه المباراة.",
+          question_has_invalid_options: "يوجد سؤال بخيارات غير مكتملة، لذلك أوقف الخادم بدء المباراة.",
+          game_session_start_failed: "حدث خطأ في الخادم أثناء تجهيز المباراة.",
+          game_session_load_failed: "تعذر تحميل المباراة من الخادم.",
+          game_answer_failed: "تعذر تسجيل الإجابة في الخادم.",
+          invalid_group_id: "معرّف مجموعة الأسئلة غير صالح."
+        };
+
+        if (messages[error.code]) return messages[error.code];
+        if (error instanceof TypeError) {
+          return "تعذر الاتصال بخادم اللعبة. تأكد من تشغيل backend-core ثم أعد المحاولة.";
+        }
+        return "حدث خطأ غير متوقع" + (error.code ? " (" + error.code + ")." : ".");
+      }
+
+      async function apiRequest(path, options = {}) {
+        const headers = new Headers();
+        headers.set("Accept", "application/json");
+
+        const token = localStorage.getItem("fireclash_access_token");
+        if (token) headers.set("Authorization", "Bearer " + token);
+
+        const request = {
+          method: options.method || "GET",
+          headers,
+          cache: "no-store"
+        };
+
+        if (options.body !== undefined) {
+          headers.set("Content-Type", "application/json");
+          request.body = JSON.stringify(options.body);
+        }
+
+        const response = await fetch(API_BASE + path, request);
+        const responseText = await response.text();
+        let data = {};
+
+        if (responseText) {
+          try {
+            data = JSON.parse(responseText);
+          } catch {
+            data = {};
+          }
+        }
+
+        if (!response.ok) {
+          const failureCode = response.status === 429
+            ? "rate_limited"
+            : (data.error || "http_" + response.status);
+          const error = new Error(failureCode);
+          error.code = failureCode;
+          throw error;
+        }
+
+        return data;
+      }
+
+      function updateStats() {
+        if (!session) return;
+        const answered = Number(session.answeredQuestions || 0);
+        const total = Number(session.totalQuestions || 15);
+        $("correctCount").textContent = String(Number(session.correctAnswers || 0));
+        $("answeredCount").textContent = answered + " / " + total;
+      }
+
+      function showToast(message, type = "") {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.className = "toast" + (type ? " " + type : "") + " visible";
+        if (toastTimeout !== null) window.clearTimeout(toastTimeout);
+        toastTimeout = window.setTimeout(() => {
+          toast.classList.remove("visible");
+        }, 2300);
+      }
+
+      let blockedTimeoutRetryPosition = null;
+
+      function startTimer(secondsRemaining) {
+        const warnToken = ++timerWarnToken;
+        if (Number(secondsRemaining) > 10) setTimeout(function () { if (warnToken === timerWarnToken) playSound("tenLeft"); }, (Number(secondsRemaining) - 10) * 1000);
+        stopTimer();
+
+        const totalSeconds = Math.max(1, Number(session.questionTimeSeconds) || 90);
+        const seconds = Math.max(0, Number(secondsRemaining));
+        const endAt = Date.now() + seconds * 1000;
+        const circumference = 301.59;
+
+        function tick() {
+          const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+          $("timerValue").textContent = String(remaining).padStart(2, "0");
+          $("timerProgress").style.strokeDashoffset =
+            String(circumference * (1 - Math.min(remaining / totalSeconds, 1)));
+          $("timerProgress").classList.toggle("urgent", remaining <= 10);
+          $("timerMessage").textContent =
+            remaining <= 10 && remaining > 0
+              ? "أسرع! الوقت يقترب من النهاية"
+              : remaining === 0
+                ? "انتهى الوقت"
+                : "لديك الوقت للتفكير";
+
+          if (
+            remaining === 0 &&
+            !requestBusy &&
+            Number(currentQuestion?.position) !== blockedTimeoutRetryPosition
+          ) {
+            stopTimer();
+            void submitAnswer(null);
+          }
+        }
+
+        tick();
+        if (seconds > 0) timerInterval = window.setInterval(tick, 200);
+      }
+
+      function renderQuestion(data) {
+        const setupElapsedSeconds = hideSetupOverlay();
+        hideCalculationOverlay();
+        if (!data || !data.session || !data.currentQuestion) {
+          showError("لم يصل السؤال", "لم يُرجع الخادم سؤالًا حاليًا لهذه الجلسة.");
+          return;
+        }
+
+        session = data.session;
+        currentQuestion = data.currentQuestion;
+        requestBusy = false;
+
+        const total = Number(session.totalQuestions || 15);
+        const position = Number(currentQuestion.position || session.currentQuestionPosition || 1);
+        const answered = Number(session.answeredQuestions || 0);
+        const percentage = Math.max(0, Math.min(100, ((position - 1) / total) * 100));
+
+        $("questionCounter").textContent =
+          "السؤال " + String(position).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+        $("progressBar").style.width = percentage + "%";
+        $("progressTrack").setAttribute("aria-valuemax", String(total));
+        $("progressTrack").setAttribute("aria-valuenow", String(answered));
+        $("questionTag").textContent = rankTag + " · " + String(position).padStart(2, "0");
+        $("questionText").textContent = currentQuestion.questionTextAr || "السؤال غير متاح";
+        $("feedback").hidden = true;
+        $("feedback").className = "feedback pending";
+        $("optionsGrid").replaceChildren();
+
+        const options = Array.isArray(currentQuestion.options) ? currentQuestion.options : [];
+        if (options.length !== 4) {
+          showError("خيارات السؤال غير مكتملة", "يجب أن يحتوي السؤال على أربعة خيارات.");
+          return;
+        }
+
+        for (const option of options) {
+          const key = String(option.key || "").toUpperCase();
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option-button";
+          button.dataset.key = key;
+
+          const letter = document.createElement("span");
+          letter.className = "option-key";
+          letter.textContent = key;
+
+          const text = document.createElement("span");
+          text.className = "option-text";
+          text.textContent = option.textAr || "خيار";
+
+          button.append(letter, text);
+          button.addEventListener("click", () => {
+            void submitAnswer(key);
+          });
+          $("optionsGrid").append(button);
+        }
+
+        updateStats();
+        $("loadingState").hidden = true;
+        $("errorState").hidden = true;
+        $("resultsScreen").hidden = true;
+        $("gameLayout").hidden = false;
+
+        const rawSeconds = currentQuestion.secondsRemaining;
+        const remaining = rawSeconds === null || rawSeconds === undefined
+          ? Number(session.questionTimeSeconds || 90)
+          : Math.max(0, Number(rawSeconds));
+
+        startTimer(remaining);
+        if (setupElapsedSeconds !== null) {
+          showToast(
+            "وصل رد الخادم بعد " + setupElapsedSeconds.toFixed(1) + " ثانية (يشمل الاتصال).",
+            "success"
+          );
+        }
+      }
+
+            const PR_COLORS = ["#ffb400", "#ff5a1f", "#ff2d55", "#fff1c1"];
+      function prRandom(min, max) { return min + Math.random() * (max - min); }
+      function spawnPromotionShards(stage) {
+        for (let i = 0; i < 26; i++) {
+          const shard = document.createElement("div");
+          shard.className = "pr-shard";
+          const angle = prRandom(0, Math.PI * 2);
+          const dist = prRandom(170, 400);
+          const pts = [0, 1, 2].map(function () {
+            return Math.round(prRandom(0, 100)) + "% " + Math.round(prRandom(0, 100)) + "%";
+          }).join(", ");
+          shard.style.cssText =
+            "--w:" + prRandom(14, 40).toFixed(0) + "px;" +
+            "--h:" + prRandom(14, 40).toFixed(0) + "px;" +
+            "--x:" + (Math.cos(angle) * dist).toFixed(0) + "px;" +
+            "--y:" + (Math.sin(angle) * dist).toFixed(0) + "px;" +
+            "--r:" + prRandom(-540, 540).toFixed(0) + "deg;" +
+            "background:" + PR_COLORS[i % PR_COLORS.length] + ";" +
+            "clip-path:polygon(" + pts + ");";
+          stage.appendChild(shard);
+        }
+      }
+      function spawnPromotionSparks(stage) {
+        for (let i = 0; i < 18; i++) {
+          const spark = document.createElement("div");
+          spark.className = "pr-spark";
+          const angle = prRandom(0, Math.PI * 2);
+          const dist = prRandom(120, 260);
+          spark.style.cssText =
+            "--s:" + prRandom(5, 11).toFixed(0) + "px;" +
+            "--x:" + (Math.cos(angle) * dist).toFixed(0) + "px;" +
+            "--y:" + (Math.sin(angle) * dist).toFixed(0) + "px;";
+          stage.appendChild(spark);
+        }
+      }
+      async function promotionLabel(levelId) {
+        if (!levelId) return null;
+        try {
+          const data = await apiRequest("/seasons/rank-ladder");
+          const levels = data.rankLevels || [];
+          const index = levels.findIndex(function (item) { return item.id === levelId; });
+          if (index < 0) return null;
+          const level = levels[index];
+          return {
+            label: (String(level.rankKey || "").replace(/_/g, " ") + " " + String(level.levelKey || "")).trim().toUpperCase(),
+            src: "images/" + (index + 1) + ".jpg"
+          };
+        } catch (error) {
+          return null;
+        }
+      }
+      function fillPromoBadge(el, info) {
+        el.textContent = "";
+        if (info.src) {
+          const img = document.createElement("img");
+          img.alt = info.label;
+          img.src = info.src;
+          el.appendChild(img);
+        } else {
+          el.textContent = info.label;
+        }
+      }
+      async function runPromotionAnimation(result) {
+        document.querySelectorAll(".pr-overlay").forEach(function (node) { node.remove(); });
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const fromInfo = (await promotionLabel(result.rankLevelBeforeId)) || { label: rankTag || "", src: "" };
+        const toInfo = (await promotionLabel(result.rankLevelAfterId)) || { label: "NEW RANK", src: "" };
+        const overlay = document.createElement("div");
+        overlay.className = "pr-overlay";
+        overlay.innerHTML =
+          '<div class="pr-stage">' +
+            '<div class="pr-ring"></div><div class="pr-ring r2"></div>' +
+            '<div class="pr-badge pr-old"></div>' +
+            '<div class="pr-badge pr-new"></div>' +
+          '</div>' +
+          '<div class="pr-title">RANK UP!</div>' +
+          '<div class="pr-route"></div>';
+        const stage = overlay.querySelector(".pr-stage");
+        const oldBadge = overlay.querySelector(".pr-old");
+        const newBadge = overlay.querySelector(".pr-new");
+        const title = overlay.querySelector(".pr-title");
+        const route = overlay.querySelector(".pr-route");
+        const rings = overlay.querySelectorAll(".pr-ring");
+        fillPromoBadge(oldBadge, fromInfo);
+        fillPromoBadge(newBadge, toInfo);
+        route.textContent = fromInfo.label + " \u2192 " + toInfo.label;
+        const timers = [];
+        function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+        function finish() {
+          timers.forEach(function (t) { clearTimeout(t); });
+          overlay.remove();
+        }
+        overlay.addEventListener("click", finish);
+        document.body.appendChild(overlay);
+        if (reduce) {
+          newBadge.classList.add("go");
+          title.classList.add("show");
+          route.classList.add("show");
+          later(2600, finish);
+          return;
+        }
+        later(1050, function () {
+          oldBadge.classList.add("burst");
+          spawnPromotionShards(stage);
+          rings.forEach(function (ring) { ring.classList.add("go"); });
+        });
+        later(1150, function () { newBadge.classList.add("go"); });
+        later(1700, function () {
+          spawnPromotionSparks(stage);
+          title.classList.add("show");
+          route.classList.add("show");
+        });
+        later(4400, function () { overlay.classList.add("out"); });
+        later(4760, finish);
+      }
+      function showResults(data) {
+        if (data && data.rankResult && data.rankResult.promotionApplied && !data.rankResult.kingQualified) runPromotionAnimation(data.rankResult);
+        playSound(Number(data && data.session && data.session.correctAnswers) === 0 ? "allWrong" : "finished");
+        hideSetupOverlay();
+        hideCalculationOverlay();
+        stopTimer();
+        const finalSession = data.session || session || {};
+        const result = data.rankResult || {};
+        const total = Number(result.questionsTotal || finalSession.totalQuestions || 15);
+        const correct = Number(result.correctAnswers ?? finalSession.correctAnswers ?? 0);
+        const delta = Number(result.pointsDelta);
+        const pointsAfter = Number(result.pointsAfter);
+
+        $("loadingState").hidden = true;
+        $("errorState").hidden = true;
+        $("gameLayout").hidden = true;
+        $("resultsScreen").hidden = false;
+
+        $("resultCorrect").textContent = correct + " / " + total;
+        $("resultPoints").textContent = Number.isFinite(delta)
+          ? (delta > 0 ? "+" : "") + delta.toLocaleString("en-US")
+          : "—";
+        $("resultTotalPoints").textContent = Number.isFinite(pointsAfter)
+          ? pointsAfter.toLocaleString("en-US")
+          : "—";
+
+        if (result.kingQualified) {
+          $("resultTitle").textContent = "إنجاز أسطوري!";
+          $("resultStatus").textContent = "حققت شرط لقب KING.";
+        } else if (result.promotionApplied) {
+          $("resultTitle").textContent = "أحسنت! ارتقيت في الرتب";
+          $("resultStatus").textContent = "تم تطبيق الترقية واعتماد نقاط المباراة.";
+        } else {
+          $("resultTitle").textContent = "انتهت المباراة";
+          $("resultStatus").textContent = "تم اعتماد نتيجتك ونقاط المباراة.";
+        }
+      }
+
+      function renderState(data) {
+        if (!data || !data.session) {
+          showError("تعذر تحميل المباراة", "لم يُرجع الخادم بيانات الجلسة.");
+          return;
+        }
+
+        session = data.session;
+        if (session.status === "completed") {
+          showResults(data);
+          return;
+        }
+
+        renderQuestion(data);
+      }
+
+      async function loadRankInfo() {
+  const token = localStorage.getItem("fireclash_access_token");
+  try {
+    const ladderRes = await fetch(API_BASE + "/seasons/rank-ladder", { cache: "no-store" });
+    if (!ladderRes.ok) return;
+    const ladder = await ladderRes.json();
+    const levels = Array.isArray(ladder.rankLevels) ? ladder.rankLevels : [];
+    if (!token) return;
+    const meRes = await fetch(API_BASE + "/seasons/me", {
+      headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      cache: "no-store"
+    });
+    if (!meRes.ok) return;
+    const me = await meRes.json();
+    const seasons = Array.isArray(me.seasons) ? me.seasons : [];
+    const season = seasons.find((s) => s.gameMode === "free_fire_ranked");
+    if (!season || season.currentRankLevelId === null || season.currentRankLevelId === undefined) return;
+    const level = levels.find((l) => String(l.id) === String(season.currentRankLevelId));
+    if (!level) return;
+    const nameFr = (String(level.rankKey || "").replace(/_/g, " ") + " " + String(level.levelKey || "")).toUpperCase();
+    $("rankBadge").textContent = "\u{1F525} " + (level.nameAr || nameFr);
+    $("modeRank").textContent = nameFr;
+    rankTag = nameFr; if ($("questionTag")) $("questionTag").textContent = $("questionTag").textContent.replace(/^--/, rankTag);
+  } catch (error) {
+    // نبقي النص الافتراضي إذا تعذّر الجلب
+  }
+}
+const SOUND_URLS = {
+  welcome: "audio/MpejBX6H.mp3",
+  
+  correct3: "audio/QUlYjjXj.mp3",
+  correct10: "audio/OlPj5nQR.mp3",
+  correct15: "audio/LC6BoBj3.mp3",
+  wrong3: "audio/FdwOvhAy.mp3",
+  tenLeft: "audio/VNmvinJY.mp3",
+  finished: "audio/ZTZ1T9Xj.mp3",
+  allWrong: "audio/jyU77c0W.mp3"
+};
+let correctStreak = 0;
+let wrongStreak = 0;
+let timerWarnToken = 0;
+function playSound(key) {
+  if (!SOUND_URLS[key]) return;
+  try {
+    const audio = new Audio(SOUND_URLS[key]);
+    const promise = audio.play();
+    if (promise && promise.catch) promise.catch(function () {});
+  } catch (error) {}
+}
+function trackAnswerSound(wasCorrect) {
+  if (wasCorrect) {
+    wrongStreak = 0;
+    correctStreak += 1;
+    if (correctStreak % 15 === 0) playSound("correct15");
+    else if (correctStreak % 10 === 0) playSound("correct10");
+    else if (correctStreak % 3 === 0) playSound("correct3");
+    
+  } else {
+    correctStreak = 0;
+    wrongStreak += 1;
+    if (wrongStreak % 3 === 0) playSound("wrong3");
+  }
+}
+async function startGame() {
+        playSound("welcome"); correctStreak = 0; wrongStreak = 0;
+        if (setupRequestBusy) return;
+        const token = localStorage.getItem("fireclash_access_token");
+        if (!token) {
+          showError("سجّل الدخول أولًا", "لا يوجد رمز دخول محفوظ لهذا المتصفح.");
+          return;
+        }
+        blockedTimeoutRetryPosition = null;
+        setupRequestBusy = true;
+
+        showLoading("جاري تجهيز المباراة لرتبتك الحالية من الخادم");
+        showSetupOverlay();
+        try {
+          const data = await apiRequest("/game/sessions/start", {
+            method: "POST",
+            body: groupId ? { groupId } : {}
+          });
+          renderState(data);
+        } catch (error) {
+          showError("تعذر تجهيز المباراة", friendlyError(error));
+        } finally {
+          setupRequestBusy = false;
+        }
+      }
+
+      async function recoverSession(originalError, failedPosition, failedOptionKey) {
+        try {
+          const data = await apiRequest(
+            "/game/sessions/" + encodeURIComponent(session.id)
+          );
+
+          const isSameQuestion = Boolean(
+            data &&
+            data.session &&
+            data.session.status !== "completed" &&
+            data.currentQuestion &&
+            Number(data.currentQuestion.position) === Number(failedPosition)
+          );
+
+          if (isSameQuestion) {
+            blockedTimeoutRetryPosition = Number(failedPosition);
+          }
+
+          renderState(data);
+
+          if (isSameQuestion) {
+            const feedback = $("feedback");
+            feedback.hidden = false;
+            feedback.className = "feedback pending";
+            $("feedbackText").textContent =
+              "تعذّر تسجيل الإجابة: " + friendlyError(originalError) +
+              ". أوقفنا الإرسال التلقائي. اضغط الزر أدناه لإعادة المحاولة.";
+
+            for (const optionButton of $("optionsGrid").querySelectorAll(".option-button")) {
+              optionButton.disabled = true;
+            }
+
+            const previousRetryButton = $("answerRetryButton");
+            if (previousRetryButton) previousRetryButton.remove();
+
+            const retryButton = document.createElement("button");
+            retryButton.id = "answerRetryButton";
+            retryButton.type = "button";
+            retryButton.textContent = "إعادة إرسال الإجابة";
+            retryButton.style.cssText =
+              "display:block;margin:12px auto 0;padding:11px 18px;border:0;border-radius:10px;background:#f6b32b;color:#151515;font:inherit;font-weight:700;cursor:pointer";
+
+            retryButton.addEventListener("click", () => {
+              if (requestBusy) return;
+
+              const timerSeconds = Number($("timerValue").textContent);
+              const serverSeconds = Number(
+                currentQuestion && currentQuestion.secondsRemaining
+              );
+              const hasExpired =
+                (Number.isFinite(timerSeconds) && timerSeconds <= 0) ||
+                (Number.isFinite(serverSeconds) && serverSeconds <= 0);
+
+              retryButton.disabled = true;
+              void submitAnswer(hasExpired ? null : failedOptionKey);
+            }, { once: true });
+
+            feedback.append(retryButton);
+            return;
+          }
+
+          if (data.session && data.session.status !== "completed") {
+            showToast("تمت مزامنة حالة المباراة من الخادم.");
+          }
+        } catch (syncError) {
+          showError("تعذر مزامنة الإجابة", friendlyError(syncError || originalError));
+        }
+      }
+
+      async function submitAnswer(optionKey) {
+        if (requestBusy || !session || !currentQuestion) return;
+
+        const previousRetryButton = $("answerRetryButton");
+        if (previousRetryButton) previousRetryButton.remove();
+
+        requestBusy = true;
+        stopTimer();
+
+        timerWarnToken++;
+        const isFinalQuestion = Number(currentQuestion.position) >= Number(session.totalQuestions || 15);
+        if (isFinalQuestion) showCalculationOverlay();
+
+        const buttons = $("optionsGrid").querySelectorAll(".option-button");
+        for (const button of buttons) {
+          button.disabled = true;
+          if (optionKey && button.dataset.key === optionKey) {
+            button.classList.add("selected");
+          }
+        }
+
+        $("feedback").hidden = false;
+        $("feedback").className = "feedback pending";
+        $("feedbackText").textContent = "جارٍ تسجيل إجابتك على الخادم...";
+
+        const body = { position: Number(currentQuestion.position) };
+        if (optionKey) body.optionKey = optionKey;
+
+        try {
+          const data = await apiRequest(
+            "/game/sessions/" + encodeURIComponent(session.id) + "/answer",
+            { method: "POST", body }
+          );
+
+          if (isFinalQuestion) hideCalculationOverlay();
+
+          trackAnswerSound(!!(data.answer && data.answer.wasCorrect) && !(data.answer && data.answer.timedOut));
+          if (data.answer && data.answer.timedOut) {
+            showToast("انتهى الوقت؛ تم تسجيل السؤال.", "error");
+          } else if (data.answer && data.answer.wasCorrect) {
+            showToast("إجابة صحيحة — أحسنت!", "success");
+          } else {
+            showToast("تم تسجيل الإجابة، واصل التحدي.");
+          }
+
+          if (data.session && data.session.status === "completed") {
+            showResults(data);
+          } else if (data.currentQuestion) {
+            renderQuestion(data);
+          } else {
+            showError("لم يصل السؤال التالي", "أُرسلت الإجابة لكن لم يصل السؤال التالي من الخادم.");
+          }
+        } catch (error) {
+          await recoverSession(error, Number(currentQuestion.position), optionKey);
+        }
+      }
+
+      async function resumeSession(sessionId) {
+        if (setupRequestBusy) return;
+
+        const token = localStorage.getItem("fireclash_access_token");
+        if (!token) {
+          showError("سجّل الدخول أولًا", "لا يوجد رمز دخول محفوظ لهذا المتصفح.");
+          return;
+        }
+
+        setupRequestBusy = true;
+        showLoading("جارٍ استعادة المباراة السابقة من الخادم.");
+        showSetupOverlay();
+
+        try {
+          const data = await apiRequest(
+            "/game/sessions/" + encodeURIComponent(sessionId)
+          );
+          renderState(data);
+        } catch (error) {
+          showError("تعذر استعادة المباراة السابقة", friendlyError(error));
+        } finally {
+          setupRequestBusy = false;
+        }
+      }
+
+      $("retryButton").addEventListener("click", () => {
+        void startGame();
+      });
+
+      $("exitButton").addEventListener("click", async () => {
+        const exitBtn = $("exitButton");
+        if (session && session.status === "in_progress") {
+          if (!window.confirm("الخروج أثناء المباراة يُحسب خسارة. هل تريد الخروج؟")) return;
+          exitBtn.disabled = true;
+          try {
+            await apiRequest("/game/sessions/" + session.id + "/forfeit", { method: "POST" });
+          } catch (error) {
+            if (!error || error.code !== "session_not_in_progress") {
+              exitBtn.disabled = false;
+              showToast("تعذر الخروج الآن، تحقق من الاتصال وحاول مرة أخرى");
+              return;
+            }
+          }
+        }
+        window.location.href = "ranks.html";
+      });
+
+      const sessionIdToResume = new URLSearchParams(window.location.search).get("sessionId");
+      void loadRankInfo();
+      if (sessionIdToResume) {
+        void resumeSession(sessionIdToResume);
+      } else {
+        void startGame();
+      }
+    })();
+  </script>
+<script src="fc-version.js"></script>
+<script src="fc-ping.js"></script>
+</body>
+</html>
