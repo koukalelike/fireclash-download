@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080808">
+<title>FIRECLASH</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, Tahoma, sans-serif;
+  background: #080808;
+}
+
+button, input {
+  font: inherit;
+}
+
+.game-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #080808;
+}
+
+
+.screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .65s ease, visibility .65s ease;
+}
+
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* شاشة البداية */
+
+#splashScreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+#splashScreen::before,
+#splashScreen::after {
+  content: none;
+}
+
+#splashScreen::after {
+  width: min(85vw, 85vh);
+  animation-delay: 1s;
+  opacity: .5;
+}
+
+.splash-logo {
+  position: relative;
+  z-index: 2;
+  width: min(70vw, 105vh);
+  height: auto;
+  object-fit: contain;
+  animation: logoBreath 2.5s ease-in-out infinite;
+}
+
+@keyframes logoBreath {
+  0%, 100% { transform: scale(.96); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(.94); opacity: .25; }
+  50% { transform: scale(1.05); opacity: .75; }
+}
+
+/* شاشة التحميل */
+
+#loadingScreen {
+  overflow: hidden;
+  background: #111;
+  color: white;
+}
+
+.loading-background {
+  position: absolute;
+  inset: 0;
+  background-image: url("images/loading-screen.webp");
+  background-position: center;
+  background-size: cover;
+  animation: loadingImageMove 12s ease-in-out infinite alternate;
+}
+
+@keyframes loadingImageMove {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.13); }
+}
+
+.loading-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,
+      rgba(0,0,0,.5),
+      rgba(0,0,0,.1) 45%,
+      rgba(0,0,0,.75));
+}
+
+.loading-brand {
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  direction: ltr;
+  font-weight: 900;
+  font-size: clamp(23px, 3vw, 36px);
+  letter-spacing: 1px;
+  text-shadow: 0 2px 15px #000;
+  z-index: 2;
+}
+
+.loading-brand .clash {
+  color: #ff741e;
+}
+
+.loading-content {
+  position: absolute;
+  bottom: 9%;
+  left: 15%;
+  right: 15%;
+  text-align: center;
+  z-index: 2;
+}
+
+.loading-title {
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: bold;
+  margin-bottom: 17px;
+  text-shadow: 0 2px 10px #000;
+}
+
+.progress-track {
+  height: 7px;
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+  border-radius: 20px;
+  background: rgba(255,255,255,.25);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff4d0b, #ff9d38);
+  box-shadow: 0 0 14px rgba(255, 100, 25, .8);
+  transition: width .08s linear;
+}
+
+.progress-number {
+  direction: ltr;
+  margin-top: 10px;
+  font-size: 13px;
+  color: white;
+}
+
+/* واجهة الدخول والتسجيل */
+
+#authScreen {
+  background: #fff;
+  color: #171717;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 3vh 5vw;
+}
+
+.auth-shell {
+  width: min(100%, 1050px);
+  min-height: min(76vh, 570px);
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  direction: ltr;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 45px rgba(0,0,0,.09);
+  animation: authAppear .65s ease both;
+}
+
+@keyframes authAppear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-brand-panel {
+  direction: ltr;
+  background:
+    radial-gradient(circle at 50% 40%, #3a2419, #15100d 65%, #090909);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  text-align: center;
+}
+
+.auth-brand-panel h1 {
+  font-size: clamp(30px, 4vw, 54px);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.auth-brand-panel h1 span {
+  color: #ff741e;
+}
+
+.auth-brand-panel p {
+  margin-top: 15px;
+  color: #c9c0ba;
+  font-size: clamp(12px, 1.4vw, 16px);
+  line-height: 1.8;
+  direction: rtl;
+}
+
+.auth-form-panel {
+  direction: rtl;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 4vw, 48px);
+}
+
+.auth-heading {
+  margin-bottom: 24px;
+}
+
+.auth-heading h2 {
+  font-size: clamp(22px, 2.7vw, 31px);
+  margin-bottom: 8px;
+}
+
+.auth-heading p {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* حقول النماذج */
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #383838;
+}
+
+.form-group input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #e5e5e5;
+  outline: none;
+  background: #fafafa;
+  border-radius: 9px;
+  padding: 0 13px;
+  color: #222;
+  direction: ltr;
+  text-align: left;
+  transition: .2s;
+}
+
+.form-group input:focus {
+  border-color: #f26722;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(242,103,34,.09);
+}
+
+.submit-button {
+  width: 100%;
+  height: 49px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #ff5717, #f47b24);
+  color: white;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 7px;
+}
+
+.submit-button:active {
+  transform: scale(.985);
+}
+
+.submit-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+/* رابط الانتقال بين الدخول والتسجيل */
+
+.auth-switch {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  margin-top: 17px;
+  padding: 8px 4px;
+  color: #777;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-switch strong {
+  color: #f26722;
+  font-weight: 900;
+}
+
+.auth-switch:hover strong {
+  text-decoration: underline;
+}
+
+.form-enter {
+  animation: formEnter .45s ease both;
+}
+
+@keyframes formEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-note {
+  text-align: center;
+  color: #999;
+  font-size: 11px;
+  margin-top: 17px;
+  line-height: 1.6;
+}
+
+.form-message {
+  display: none;
+  text-align: center;
+  color: #b94d1c;
+  background: #fff4ed;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.form-message.success {
+  color: #176b36;
+  background: #eaf8ef;
+}
+
+/* الشاشات الأفقية القصيرة */
+
+@media screen and (max-height: 450px) {
+  #authScreen {
+    padding: 2vh 4vw;
+  }
+
+  .auth-shell {
+    min-height: 90%;
+  }
+
+  .auth-heading {
+    margin-bottom: 12px;
+  }
+
+  .form-group {
+    margin-bottom: 9px;
+  }
+
+  .form-group input {
+    height: 39px;
+  }
+
+  .submit-button {
+    height: 41px;
+  }
+
+  .auth-note {
+    margin-top: 8px;
+  }
+}
+/* تصميم أفقي يملأ الشاشة */
+#authScreen {
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+  background: #080808;
+  overflow-y: auto;
+}
+.auth-shell {
+  width: 100%;
+  min-height: 100%;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 0;
+  box-shadow: none;
+}
+.auth-form-panel {
+  padding: clamp(14px, 3vh, 40px) clamp(16px, 4vw, 56px);
+}
+.auth-brand-panel {
+  padding-left: calc(25px + env(safe-area-inset-left));
+}
+.auth-form-panel {
+  padding-right: calc(clamp(16px, 4vw, 56px) + env(safe-area-inset-right));
+}
+@media screen and (max-height: 500px) {
+  .auth-heading { margin-bottom: 10px; }
+  .form-group { margin-bottom: 8px; }
+  .form-group input { height: 38px; }
+  .submit-button { height: 40px; }
+  .auth-note { margin-top: 6px; }
+}/* fc-auth-video */.auth-brand-panel{position:relative!important;overflow:hidden!important;padding:0!important;display:block!important;background:#0b0b0d!important;border-right:3px solid #e10600!important}.auth-brand-panel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* fc-auth-video */.auth-brand-panel{position:relative!important;overflow:hidden!important;padding:0!important;display:block!important;background:#0b0b0d!important;border-right:3px solid #e10600!important}.auth-brand-panel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+</style>
+</head>
+
+<body>
+
+<div class="game-screen" id="gameScreen">
+
+  <!-- شاشة البداية -->
+
+  <section id="splashScreen" class="screen active">
+    <img
+      class="splash-logo"
+      src="images/fireclash-logo.png"
+      alt="FIRECLASH"
+    >
+  </section>
+
+  <!-- شاشة التحميل -->
+
+  <section id="loadingScreen" class="screen">
+    <div class="loading-background"></div>
+    <div class="loading-shade"></div>
+
+    <div class="loading-brand">
+      <span>FIRE</span><span class="clash">CLASH</span>
+    </div>
+
+    <div class="loading-content">
+      <div class="loading-title">جارٍ تجهيز ساحة التحدي...</div>
+
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="progressNumber" class="progress-number">0%</div>
+    </div>
+  </section>
+
+  <!-- شاشة المصادقة -->
+
+  <section id="authScreen" class="screen">
+    <main class="auth-shell">
+
+      <aside class="auth-brand-panel"><video id="authVideo" src="Video/ARO.mp4" autoplay muted loop playsinline preload="auto" onerror="this.remove()"></video></aside>
+
+      <div class="auth-form-panel">
+
+        <header class="auth-heading">
+          <h2 id="authTitle">مرحبًا بك</h2>
+          <p id="authDescription">سجّل الدخول للانضمام إلى التحدي.</p>
+        </header>
+
+        <!-- نموذج تسجيل الدخول -->
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">البريد الإلكتروني</label>
+            <input
+              id="loginEmail"
+              type="email"
+              placeholder="أدخل بريدك الإلكتروني"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">كلمة المرور</label>
+            <input
+              id="loginPassword"
+              type="password"
+              placeholder="أدخل كلمة المرور"
+              autocomplete="current-password"
+              maxlength="128"
+              required
+            >
+          </div>
+
+          <button class="submit-button" id="loginButton" type="submit">
+            دخول إلى FIRECLASH
+          </button>
+          <button type="button" id="forgotPasswordButton" class="auth-switch" onclick="location.href='reset-password.html'">نسيت كلمة المرور؟</button>
+
+          <!-- يظهر أسفل زر الدخول -->
+
+          <button
+            type="button"
+            id="showRegisterButton"
+            class="auth-switch"
+          >
+            ليس لديك حساب؟ <strong>إنشاء حساب</strong>
+          </button>
+        </form>
+
+        <!-- نموذج إنشاء الحساب -->
+
+        <form id="registerForm" style="display:none">
+
+          <div class="form-group">
+            <label for="registerUsername">اسم المستخدم</label>
+            <input
+              id="registerUsername"
+              type="text"
+              placeholder="اختر اسم المستخدم"
+              autocomplete="username"
+              minlength="3"
+              maxlength="24"
+              pattern="[A-Za-z0-9_]{3,24}"
+              title="استخدم من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو _"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="registerEmail">البريد الإلكتروني</label>
+            <input
+              id="registerEmail"
+              type="email"
+              placeholder="example@email.com"
+              autocomplete="email"
+              maxlength="254"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="registerPassword">كلمة المرور</label>
+            <input
+              id="registerPassword"
+              type="password"
+              placeholder="12 حرفًا على الأقل"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="128"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">تأكيد كلمة المرور</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              placeholder="أعد كتابة كلمة المرور"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="128"
+              required
+            >
+          </div>
+
+          <button class="submit-button" id="registerButton" type="submit">
+            إنشاء حساب
+          </button>
+
+          <button
+            type="button"
+            id="showLoginButton"
+            class="auth-switch"
+          >
+            لديك حساب بالفعل؟ <strong>تسجيل الدخول</strong>
+          </button>
+        </form>
+
+        <div id="formMessage" class="form-message"></div>
+
+        <p class="auth-note">FIRECLASH — ساحة التحدي والمنافسة</p>
+      </div>
+
+    </main>
+  </section>
+
+  <!-- الموسيقى -->
+
+  <audio id="backgroundMusic" preload="auto"></audio>
+
+</div>
+
+<script>
+/* =========================
+   إعداد الاتصال بالخادم
+   ========================= */
+
+const API_BASE = "https://a-l-titize-challenge.ethiodeploy.app";
+
+
+/* =========================
+   روابط الموسيقى
+   ========================= */
+
+const MUSIC_TRACKS = [
+  "audio/V70bp6af.mp3",
+  "audio/wgOpj9Jq.mp3",
+  "audio/RlYcmDCd.mp3",
+  "audio/DzckXjUK.mp3",
+  "audio/bt3N0jCF.mp3"
+];
+
+
+/* =========================
+   أصوات التنبيه
+   ========================= */
+
+const WRONG_PASSWORD_SOUND =
+  "audio/T0OXsMta.mp3";
+
+const REGISTER_SOUND =
+  "audio/MyaDm6J7.mp3";
+
+const ALERT_SPEED = 1.12;
+const ALERT_MAX_DURATION = 30000;
+
+const alertAudio = new Audio();
+alertAudio.preload = "auto";
+
+let alertTimer = null;
+let alertGeneration = 0;
+let musicWasPlayingBeforeAlert = false;
+
+
+/* =========================
+   نظام الموسيقى
+   ========================= */
+
+const music = document.getElementById("backgroundMusic");
+
+let currentTrackIndex = 0;
+let musicRequested = false;
+let consecutiveErrors = 0;
+
+music.volume = 0.65;
+music.src = MUSIC_TRACKS[0];
+
+function addMusicRetryListeners() {
+  document.addEventListener("pointerdown", retryMusic);
+  document.addEventListener("keydown", retryMusic);
+}
+
+function removeMusicRetryListeners() {
+  document.removeEventListener("pointerdown", retryMusic);
+  document.removeEventListener("keydown", retryMusic);
+}
+
+function playCurrentTrack() {
+  if (!alertAudio.paused) return;
+
+  music.play().catch(() => {
+    addMusicRetryListeners();
+  });
+}
+
+function retryMusic() {
+  if (musicRequested && music.paused && alertAudio.paused) {
+    playCurrentTrack();
+  }
+}
+
+music.addEventListener("playing", () => {
+  consecutiveErrors = 0;
+  removeMusicRetryListeners();
+});
+
+function playNextTrack() {
+  currentTrackIndex =
+    (currentTrackIndex + 1) % MUSIC_TRACKS.length;
+
+  music.src = MUSIC_TRACKS[currentTrackIndex];
+  music.load();
+
+  playCurrentTrack();
+}
+
+music.addEventListener("ended", () => {
+  consecutiveErrors = 0;
+  playNextTrack();
+});
+
+music.addEventListener("error", () => {
+  consecutiveErrors++;
+
+  if (consecutiveErrors < MUSIC_TRACKS.length) {
+    playNextTrack();
+  } else {
+    addMusicRetryListeners();
+  }
+});
+
+function startMusic() {
+  if (musicRequested) return;
+
+  musicRequested = true;
+  playCurrentTrack();
+}
+
+
+/* =========================
+   تشغيل أصوات التنبيه
+   ========================= */
+
+function finishAlertSound(generation) {
+  if (generation !== alertGeneration) return;
+
+  clearTimeout(alertTimer);
+  alertTimer = null;
+
+  alertAudio.pause();
+
+  if (musicWasPlayingBeforeAlert && musicRequested) {
+    music.play().catch(() => {
+      addMusicRetryListeners();
+    });
+  }
+
+  musicWasPlayingBeforeAlert = false;
+}
+
+function playAlertSound(soundUrl) {
+  alertGeneration++;
+
+  const thisGeneration = alertGeneration;
+
+  clearTimeout(alertTimer);
+
+  musicWasPlayingBeforeAlert = !music.paused;
+  music.pause();
+
+  alertAudio.pause();
+  alertAudio.currentTime = 0;
+  alertAudio.src = soundUrl;
+  alertAudio.playbackRate = ALERT_SPEED;
+
+  alertAudio.onended = () => {
+    finishAlertSound(thisGeneration);
+  };
+
+  alertAudio.onerror = () => {
+    finishAlertSound(thisGeneration);
+  };
+
+  alertTimer = setTimeout(() => {
+    finishAlertSound(thisGeneration);
+  }, ALERT_MAX_DURATION);
+
+  alertAudio.play().catch(() => {
+    finishAlertSound(thisGeneration);
+  });
+}
+
+
+/* =========================
+   الانتقال بين الشاشات
+   ========================= */
+
+const splashScreen = document.getElementById("splashScreen");
+const loadingScreen = document.getElementById("loadingScreen");
+const authScreen = document.getElementById("authScreen");
+
+function showScreen(screen) {
+  document.querySelectorAll(".screen").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  screen.classList.add("active");
+}
+
+
+/* =========================
+   شريط التحميل
+   ========================= */
+
+function runLoadingProgress() {
+  const fill = document.getElementById("progressFill");
+  const number = document.getElementById("progressNumber");
+
+  const duration = 3500;
+  const startTime = performance.now();
+
+  function updateProgress(now) {
+    const elapsed = now - startTime;
+
+    const progress = Math.min(
+      100,
+      Math.floor((elapsed / duration) * 100)
+    );
+
+    fill.style.width = progress + "%";
+    number.textContent = progress + "%";
+
+    if (progress < 100) {
+      requestAnimationFrame(updateProgress);
+    } else {
+      finishLoading();
+    }
+  }
+
+  requestAnimationFrame(updateProgress);
+}
+
+function beginLoading() {
+  showScreen(loadingScreen);
+  (window.FCOta ? window.FCOta.run() : Promise.resolve()).then(runLoadingProgress, runLoadingProgress);
+}
+
+function finishLoading() {
+  window.fcLoadDone = true;
+  if (window.fcAutoState === "ok") { window.location.replace("home.html"); return; }
+  showScreen(authScreen);
+  startMusic();
+}
+
+window.addEventListener("load", () => {
+  setTimeout(beginLoading, 2600);
+});
+
+
+/* =========================
+   محاولة قفل الاتجاه
+   ========================= */
+
+async function requestLandscape() {
+  try {
+    if (
+      !document.fullscreenElement &&
+      document.documentElement.requestFullscreen
+    ) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (error) {
+    // يستمر تدوير الواجهة إذا رفض المتصفح ملء الشاشة.
+  }
+
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (error) {
+    // قفل الاتجاه غير مدعوم في بعض المتصفحات.
+  }
+}
+
+let firstInteractionHandled = false;
+
+function handleFirstInteraction() {
+  if (firstInteractionHandled) return;
+
+  firstInteractionHandled = true;
+
+  requestLandscape();
+  retryMusic();
+}
+
+document.addEventListener(
+  "pointerdown",
+  handleFirstInteraction,
+  { once: true }
+);
+
+document.addEventListener(
+  "keydown",
+  handleFirstInteraction,
+  { once: true }
+);
+
+
+/* =========================
+   عناصر واجهة المصادقة
+   ========================= */
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+const loginButton = document.getElementById("loginButton");
+const registerButton = document.getElementById("registerButton");
+
+const authTitle = document.getElementById("authTitle");
+const authDescription = document.getElementById("authDescription");
+
+const showRegisterButton =
+  document.getElementById("showRegisterButton");
+
+const showLoginButton =
+  document.getElementById("showLoginButton");
+
+
+/* =========================
+   رسائل النماذج
+   ========================= */
+
+const formMessage = document.getElementById("formMessage");
+
+function showFormMessage(message, type = "error") {
+  formMessage.textContent = message;
+  formMessage.className = "form-message";
+
+  if (type === "success") {
+    formMessage.classList.add("success");
+  }
+
+  formMessage.style.display = "block";
+}
+
+function hideFormMessage() {
+  formMessage.style.display = "none";
+  formMessage.textContent = "";
+  formMessage.className = "form-message";
+}
+
+
+/* =========================
+   التبديل بين الواجهتين
+   ========================= */
+
+function switchAuth(mode, playRegisterSound = false) {
+  hideFormMessage();
+
+  if (mode === "register") {
+    loginForm.style.display = "none";
+    registerForm.style.display = "block";
+
+    authTitle.textContent = "إنشاء حساب جديد";
+    authDescription.textContent =
+      "أدخل بياناتك لإنشاء حساب FIRECLASH.";
+
+    registerForm.classList.remove("form-enter");
+
+    // إعادة تشغيل حركة ظهور واجهة التسجيل
+    void registerForm.offsetWidth;
+
+    registerForm.classList.add("form-enter");
+
+    /*
+      لا يبدأ صوت التسجيل إلا بعد إظهار واجهة التسجيل.
+      الضغط على زر الرجوع للدخول لا يشغّل هذا الصوت.
+    */
+    if (playRegisterSound) {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          playAlertSound(REGISTER_SOUND);
+        }, 80);
+      });
+    }
+
+  } else {
+    registerForm.style.display = "none";
+    loginForm.style.display = "block";
+
+    authTitle.textContent = "مرحبًا بك";
+    authDescription.textContent =
+      "سجّل الدخول للانضمام إلى التحدي.";
+
+    loginForm.classList.remove("form-enter");
+
+    void loginForm.offsetWidth;
+
+    loginForm.classList.add("form-enter");
+  }
+}
+
+/* الانتقال من الدخول إلى إنشاء الحساب */
+
+showRegisterButton.addEventListener("click", () => {
+  switchAuth("register", true);
+});
+
+/* الرجوع من التسجيل إلى الدخول */
+
+showLoginButton.addEventListener("click", () => {
+  switchAuth("login", false);
+});
+
+
+/* =========================
+   حالة أزرار النماذج
+   ========================= */
+
+function setButtonLoading(button, loading, normalText) {
+  button.disabled = loading;
+  button.textContent = loading ? "يرجى الانتظار..." : normalText;
+}
+
+
+/* =========================
+   إرسال البيانات إلى الخادم
+   ========================= */
+
+/* إيقاظ السيرفر النائم قبل إرسال طلبات الدخول */
+async function wakeServer() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  const started = Date.now();
+  let shown = false;
+  const msgTimer = setTimeout(function () {
+    shown = true;
+    showFormMessage("الخادم يستيقظ، لحظات...");
+  }, 3000);
+  try {
+    while (Date.now() - started < 60000) {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const t = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+      try {
+        const r = await fetch(API_BASE + "/app/version", {
+          cache: "no-store",
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (t) clearTimeout(t);
+        if (r.status < 500) return;
+      } catch (e) {
+        if (t) clearTimeout(t);
+      }
+      await new Promise(function (res) { setTimeout(res, 2000); });
+    }
+  } finally {
+    clearTimeout(msgTimer);
+    if (shown) hideFormMessage();
+  }
+}
+async function sendAuthRequest(endpoint, data) {
+  await wakeServer();
+  const response = await fetch(API_BASE + endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch (error) {
+    result = {};
+  }
+
+  if (!response.ok) {
+    const apiError = new Error(
+      result.message || result.error || "REQUEST_FAILED"
+    );
+
+    apiError.status = response.status;
+    apiError.data = result;
+
+    throw apiError;
+  }
+
+  return result;
+}
+
+
+/* =========================
+   حفظ بيانات الدخول
+   ========================= */
+
+function saveLoginData(result) {
+  const token = result.accessToken || result.token;
+
+  if (token) {
+    localStorage.setItem("fireclash_access_token", token);
+  }
+
+  if (result.user) {
+    localStorage.setItem(
+      "fireclash_user",
+      JSON.stringify(result.user)
+    );
+  }
+}
+
+
+/* =========================
+   ترجمة أخطاء الخادم
+   ========================= */
+
+function getArabicError(error, action) {
+  if (!error.status) {
+    return "تعذر الوصول إلى الخادم. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.";
+  }
+
+  if (error.status === 401 && action === "login") {
+    return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  }
+
+  if (error.status === 409) {
+    return "البريد الإلكتروني أو اسم المستخدم مستخدم بالفعل.";
+  }
+
+  if (error.status === 400 || error.status === 422) {
+    return "البيانات غير صحيحة. تحقق منها وحاول مرة أخرى.";
+  }
+
+  if (error.status === 403) {
+    return "هذا الحساب غير متاح حاليًا.";
+  }
+
+  if (error.status >= 500) {
+    return "حدث خطأ داخل الخادم. حاول مرة أخرى.";
+  }
+
+  return "تعذر إكمال العملية. حاول مرة أخرى.";
+}
+
+
+/* =========================
+   تسجيل الدخول
+   ========================= */
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  hideFormMessage();
+
+  const email = document.getElementById("loginEmail")
+    .value.trim().toLowerCase();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    showFormMessage("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+    return;
+  }
+
+  setButtonLoading(
+    loginButton,
+    true,
+    "دخول إلى FIRECLASH"
+  );
+
+  try {
+    const result = await sendAuthRequest("/auth/login", {
+      email,
+      password
+    });
+
+    saveLoginData(result);
+
+    showFormMessage(
+      "تم تسجيل الدخول بنجاح. جارٍ فتح اللعبة...",
+      "success"
+    );
+
+    setTimeout(() => {
+      window.location.href = "home.html";
+    }, 700);
+
+  } catch (error) {
+    showFormMessage(getArabicError(error, "login"));
+
+    if (error.status === 401) {
+      playAlertSound(WRONG_PASSWORD_SOUND);
+    }
+
+  } finally {
+    setButtonLoading(
+      loginButton,
+      false,
+      "دخول إلى FIRECLASH"
+    );
+  }
+});
+
+
+/* =========================
+   إنشاء حساب جديد
+   ========================= */
+
+registerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  hideFormMessage();
+
+  const username = document.getElementById("registerUsername")
+    .value.trim();
+
+  const email = document.getElementById("registerEmail")
+    .value.trim().toLowerCase();
+
+  const password =
+    document.getElementById("registerPassword").value;
+
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  if (!username || !email || !password || !confirmPassword) {
+    showFormMessage("يرجى ملء جميع الخانات.");
+    return;
+  }
+
+  if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+    showFormMessage(
+      "اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو _."
+    );
+    return;
+  }
+
+  if (password.length < 12 || password.length > 128) {
+    showFormMessage(
+      "كلمة المرور يجب أن تكون بين 12 و128 حرفًا."
+    );
+    return;
+  }
+
+  /* تأكيد كلمة المرور يتم داخل الواجهة فقط */
+
+  if (password !== confirmPassword) {
+    showFormMessage("كلمتا المرور غير متطابقتين.");
+    return;
+  }
+
+  setButtonLoading(
+    registerButton,
+    true,
+    "إنشاء حساب"
+  );
+
+  try {
+    /*
+      نرسل للسيرفر الحقول التي طلبها auth.ts فقط.
+      لا نرسل confirmPassword.
+    */
+
+    await sendAuthRequest("/auth/register", {
+      username,
+      email,
+      password
+    });
+
+    registerForm.reset();
+
+    document.getElementById("loginEmail").value = email;
+
+    switchAuth("login", false);
+
+    showFormMessage(
+      "تم إنشاء حسابك بنجاح! يمكنك الآن تسجيل الدخول.",
+      "success"
+    );
+
+  } catch (error) {
+    showFormMessage(getArabicError(error, "register"));
+
+  } finally {
+    setButtonLoading(
+      registerButton,
+      false,
+      "إنشاء حساب"
+    );
+  }
+});
+</script>
+
+<script id="fc-autologin">
+/* دخول تلقائي: إن كان التوكن المحفوظ صالحاً ننتقل مباشرة إلى الرئيسية */
+(function () {
+  var token = null;
+  try { token = localStorage.getItem("fireclash_access_token"); } catch (e) {}
+  if (!token) return;
+
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = setTimeout(function () { if (controller) controller.abort(); }, 40000);
+
+  fetch("https://a-l-titize-challenge.ethiodeploy.app/auth/me", {
+    method: "GET",
+    headers: { "Accept": "application/json", "Authorization": "Bearer " + token },
+    cache: "no-store",
+    signal: controller ? controller.signal : undefined
+  }).then(function (res) {
+    clearTimeout(timer);
+    if (res.ok) {
+      if (window.fcLoadDone) { window.location.replace("home.html"); } else { window.fcAutoState = "ok"; }
+    } else if (res.status === 401) {
+      try {
+        localStorage.removeItem("fireclash_access_token");
+        localStorage.removeItem("fireclash_user");
+      } catch (e) {}
+    }
+  }).catch(function () {
+    clearTimeout(timer);
+  });
+})();
+</script>
+
+<script src="fc-ota.js"></script>
+<script src="fc-version.js"></script>
+</body>
+</html>
