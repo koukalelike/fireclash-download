@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#fff7f0">
+<meta name="color-scheme" content="light">
+<title>FIRECLASH - الرئيسية</title>
+<style>
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  color-scheme:only light;
+  --or:#ff5a1f;--or2:#ff9a2e;--gold:#ffb400;--red:#ff2d55;--blue:#0288d1;
+  --ink:#1d1426;--muted:#7a7080;--line:#f1e4dc;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --out:cubic-bezier(.2,.8,.2,1);
+}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#fff7f0;color:var(--ink);font-family:Arial,"Segoe UI",Tahoma,sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid rgba(255,154,46,.6);outline-offset:3px}
+img{display:block}
+/* شاشة اللعبة: أفقية تلقائيًا عند تدوير الهاتف */
+.game-screen{position:relative;width:100vw;height:100vh;overflow:hidden;isolation:isolate;background:#fff7f0}
+@media (orientation:portrait){
+  .game-screen{position:fixed;width:100vh;height:100vw;width:100dvh;height:100dvw;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
+}
+
+/* ===== الخلفية ===== */
+.mesh{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(900px 600px at 0% 0%,#ffe0cc 0%,transparent 60%),radial-gradient(900px 700px at 100% 100%,#ffe8d6 0%,transparent 60%),linear-gradient(160deg,#fff8f2,#fff 45%,#fff3ea)}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:orbMove 20s ease-in-out infinite alternate}
+.o1{width:460px;height:460px;background:#ff9a5c;top:-170px;left:-130px}
+.o2{width:420px;height:420px;background:#ffd36b;bottom:-190px;right:-120px;animation-duration:26s;animation-delay:-8s}
+.o3{width:280px;height:280px;background:#ff5d8f;top:35%;left:42%;opacity:.3;animation-duration:17s;animation-delay:-4s}
+.o4{width:200px;height:200px;background:#5ab8ff;top:10%;right:18%;opacity:.16;animation-duration:23s;animation-delay:-12s}
+.beam{position:absolute;top:-30%;width:170px;height:160%;background:linear-gradient(90deg,transparent,rgba(255,200,120,.38),transparent);animation:beamMove 9s ease-in-out infinite}
+.b1{left:-10%}
+.b2{width:100px;animation-delay:-4.5s}
+.floor{position:absolute;left:-40%;right:-40%;bottom:-6%;height:52%;
+  background-image:linear-gradient(rgba(255,90,31,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,31,.16) 1px,transparent 1px);
+  background-size:56px 56px;transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 20%,transparent 85%);mask-image:linear-gradient(to top,#000 20%,transparent 85%);
+  animation:floorMove 3.2s linear infinite}
+#embers{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.cursor-glow{position:absolute;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(closest-side,rgba(255,154,46,.22),transparent 70%)}
+
+/* ===== المساحة الرئيسية ===== */
+.app{position:relative;z-index:2;width:100%;height:100%;padding:0 clamp(14px,2.2vw,30px) 112px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);column-gap:clamp(14px,2vw,26px);row-gap:12px;align-content:start}
+.full{grid-column:1/-1}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ظهور العناصر */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--out),transform .9s var(--spring);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+
+/* ===== الرأس ===== */
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 6px 4px}
+.brand{direction:ltr;font-size:clamp(24px,3vw,31px);font-weight:1000;font-style:italic;letter-spacing:-1.2px;color:var(--ink)}
+.brand span{background:linear-gradient(100deg,var(--or),var(--gold),var(--red),var(--or));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientShift 5s linear infinite}
+.header-actions{display:flex;gap:10px}
+.icon-button{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.9);border:1px solid var(--line);box-shadow:0 6px 16px rgba(255,90,31,.08);font-size:18px;transition:transform .35s var(--spring),box-shadow .25s,border-color .25s}
+.icon-button:hover{border-color:#ffc7a8;box-shadow:0 10px 22px rgba(255,90,31,.18)}
+.icon-button:active{transform:scale(.9)}
+.eq{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:18px;width:20px}
+.eq i{display:block;width:3px;height:30%;border-radius:2px;background:var(--or);transition:height .3s}
+.eq i:nth-child(2){height:70%}
+.eq i:nth-child(3){height:45%}
+#musicToggle.is-playing .eq i{animation:eqBar .9s ease-in-out infinite alternate}
+#musicToggle.is-playing .eq i:nth-child(2){animation-delay:-.3s}
+#musicToggle.is-playing .eq i:nth-child(3){animation-delay:-.6s}
+#musicToggle.is-muted .eq i{height:18%;background:#b9b1bb;animation:none}
+
+/* ===== الشريط المتحرك ===== */
+.ticker{overflow:hidden;border-radius:14px;background:linear-gradient(90deg,var(--or),var(--or2));color:#fff;box-shadow:0 10px 24px rgba(255,90,31,.25);padding:9px 0;transform:rotate(-.6deg);margin:2px -6px 0}
+.ticker-track{display:flex;width:max-content;animation:tick 24s linear infinite;direction:rtl;font-weight:900;font-size:13px;white-space:nowrap}
+.ticker-group{display:flex;gap:30px;padding-left:30px}
+
+/* ===== الترحيب ===== */
+.welcome{display:flex;align-items:center;gap:14px;padding:4px 8px 4px}
+.avatar-ring{position:relative;width:58px;height:58px;padding:2px;border-radius:19px;flex-shrink:0;background:conic-gradient(var(--or),var(--gold),var(--red),var(--or));animation:spin 6s linear infinite}
+.avatar{width:100%;height:100%;border-radius:17px;background:#fff;display:grid;place-items:center;font-size:24px;animation:counter 6s linear infinite}
+.welcome-text small{color:var(--muted);font-size:12px;font-weight:700}
+.welcome-text h2{margin-top:3px;font-size:clamp(17px,2vw,21px);font-weight:900}
+.player-status{margin-top:5px;display:flex;align-items:center;gap:7px;color:#d4502b;font-size:12px;font-weight:800}
+.live-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#22c55e;animation:pingG 1.8s infinite}
+.live-dot.o{background:var(--or);animation-name:pingO}
+
+/* ===== البطل (Hero) ===== */
+.hero-wrap{position:relative;padding:2px;border-radius:26px;background:conic-gradient(from var(--a),var(--or),var(--gold),var(--red),var(--or));animation:spinA 5s linear infinite;box-shadow:0 26px 60px rgba(255,90,31,.18)}
+.hero{position:relative;overflow:hidden;perspective:1000px;min-height:246px;border-radius:24px;background:linear-gradient(115deg,#fff1e8,#fff8f3 60%,#fff)}
+.hero::before{content:"";position:absolute;top:-30%;left:-10%;width:70%;height:140%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,154,46,.35),transparent);animation:glowPulse 4s ease-in-out infinite}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);transform:translateX(-120%);animation:sweep 5s ease-in-out 1s infinite}
+.hero-inner{position:relative;height:100%;padding:clamp(18px,2.6vw,28px);display:flex;align-items:center;justify-content:space-between;gap:14px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.hero-content{position:relative;z-index:1;max-width:62%}
+.season-label{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:30px;background:#fff;border:1px solid #f3c2ae;color:#bb482e;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(255,90,31,.08)}
+.hero h1{margin-top:12px;font-size:clamp(24px,3.4vw,36px);line-height:1.25;font-weight:1000}
+.gradient-text{background:linear-gradient(90deg,var(--or),var(--gold),var(--red),var(--or));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientShift 6s linear infinite}
+.hero p{margin-top:8px;font-size:13px;color:#6f6470;line-height:1.8}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{min-width:84px;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid #f5d3c3;text-align:center;box-shadow:0 6px 14px rgba(255,90,31,.08);transition:transform .4s var(--spring)}
+.stat:hover{transform:translateY(-3px)}
+.stat b{display:block;font-size:19px;font-weight:1000;color:var(--or);font-variant-numeric:tabular-nums}
+.stat small{font-size:10px;color:var(--muted);font-weight:800}
+.hero-button{position:relative;overflow:hidden;margin-top:16px;padding:13px 24px;border-radius:14px;background:linear-gradient(110deg,#ff4a14,#ff8a2e);color:#fff;font-size:14px;font-weight:900;box-shadow:0 12px 26px rgba(255,74,20,.34);transition:transform .35s var(--spring),box-shadow .25s;animation:ctaPulse 2.6s ease-in-out infinite}
+.hero-button:hover{box-shadow:0 18px 36px rgba(255,74,20,.42)}
+.hero-button::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:sheen 2.8s ease-in-out infinite}
+.hero-stack{position:relative;width:min(250px,36%);aspect-ratio:1;flex-shrink:0;transform:translate(calc(var(--px,0) * -16px),calc(var(--py,0) * -16px));transition:transform .45s var(--out)}
+.stack{position:absolute;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(255,90,31,.32));animation:float 5s ease-in-out infinite}
+.s1{width:50%;left:0;top:20%;animation-delay:-1s}
+.s2{width:68%;left:14%;top:0;z-index:2;animation-duration:6s}
+.s3{width:44%;right:0;top:46%;animation-delay:-2.5s}
+
+/* ===== أقسام ===== */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 0}
+.section-head h3{font-size:18px;font-weight:950}
+.pill{padding:5px 10px;border-radius:20px;background:#fff1e8;color:var(--or);font-size:11px;font-weight:900;letter-spacing:.5px}
+
+/* بطاقات قابلة للميل (3D) */
+.tilt{transform:perspective(700px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(var(--lift,0px));transition:transform .35s var(--out),box-shadow .3s,border-color .3s;will-change:transform}
+.tilt:hover{--lift:-5px}
+
+/* أوضاع اللعب */
+.mode{position:relative;overflow:hidden;padding:18px 20px;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:0 10px 26px rgba(40,20,10,.07)}
+.mode:hover{box-shadow:0 26px 48px rgba(40,20,10,.13)}
+.mode::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-120%)}
+.mode:hover::after{transform:translateX(120%);transition:transform .9s var(--out)}
+.mode.fire{border-color:#f5cdb9;background:linear-gradient(120deg,#fff,#fff6f0)}
+.mode.rooms{border-color:#bfe6f8;background:linear-gradient(120deg,#fff,#f2fafe)}
+.glow{position:absolute;top:-90px;right:-70px;width:230px;height:230px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,90,31,.26),transparent);transition:transform .7s var(--out)}
+.rooms .glow{background:radial-gradient(closest-side,rgba(2,136,209,.22),transparent)}
+.mode:hover .glow{transform:scale(1.35) translate(-24px,22px)}
+.mode-content{position:relative;z-index:1}
+.mode-top{display:flex;align-items:center;justify-content:space-between}
+.mode-type{direction:ltr;color:var(--or);font-size:11px;font-weight:900;letter-spacing:1px}
+.mode-type.blue{color:var(--blue)}
+.mode-icon{width:50px;height:50px;display:grid;place-items:center;border-radius:15px;background:#fff;border:1px solid var(--line);font-size:24px;box-shadow:0 8px 18px rgba(0,0,0,.06);animation:float 4s ease-in-out infinite}
+.mode h4{margin-top:10px;font-size:22px;font-weight:1000}
+.mode p{margin-top:6px;font-size:13px;color:#776d78;line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chips span{padding:5px 10px;border-radius:20px;background:#fff;border:1px solid #f3d6c8;color:#b5502f;font-size:11px;font-weight:800}
+.chips.blue span{border-color:#bfe6f8;color:#0277bd}
+.path{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.path i{width:9px;height:9px;border-radius:50%;background:#f3d6c8;animation:pathWave 2.6s ease-in-out infinite;animation-delay:calc(var(--n) * -.08s)}
+.mode-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}
+.mode-info{color:var(--muted);font-size:12px;font-weight:700}
+.mode-button{position:relative;overflow:hidden;min-height:42px;padding:10px 18px;border-radius:12px;background:linear-gradient(110deg,#ff5a1f,#ff8a2e);color:#fff;font-size:13px;font-weight:900;box-shadow:0 8px 18px rgba(255,90,31,.26);transition:transform .35s var(--spring),box-shadow .25s}
+.mode-button:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(255,90,31,.34)}
+.mode-button.blue{background:linear-gradient(110deg,#0277bd,#29b6f6);box-shadow:0 8px 18px rgba(2,136,209,.25)}
+.mode-button.gray{background:#fff;color:#37474f;border:1px solid #cfd8dc;box-shadow:none}
+.duel{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#fff;border:2px solid #bfe6f8;box-shadow:0 6px 14px rgba(2,136,209,.12)}
+.av.a{animation:advA 2.4s ease-in-out infinite}
+.av.b{animation:advB 2.4s ease-in-out infinite}
+.vs{font-size:18px;font-weight:1000;font-style:italic;color:var(--blue);animation:vsPop 1.2s ease-in-out infinite}
+
+/* الوصول السريع */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.quick{position:relative;overflow:hidden;min-height:118px;padding:14px;border-radius:20px;background:#fff;border:1px solid var(--line);text-align:right;box-shadow:0 8px 22px rgba(40,20,10,.06)}
+.quick:hover{box-shadow:0 18px 34px rgba(255,90,31,.16);border-color:#ffc9b0}
+.quick-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#fff1e8,#ffe0cc);font-size:20px;transition:transform .5s var(--spring)}
+.quick:hover .quick-icon{transform:rotate(-12deg) scale(1.12)}
+.quick b{display:block;margin-top:10px;font-size:14px;font-weight:900}
+.quick small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.quick-arrow{position:absolute;left:12px;bottom:12px;color:var(--or);font-size:16px;font-weight:900;transition:transform .35s var(--spring)}
+.quick:hover .quick-arrow{transform:translateX(-6px)}
+
+/* ===== شريط التنقل العائم ===== */
+.bottom-nav{position:fixed;z-index:10;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));height:66px;padding:6px;display:flex;align-items:stretch;border-radius:24px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #f3e1d7;box-shadow:0 18px 40px rgba(40,20,10,.14)}
+.nav-indicator{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:linear-gradient(135deg,#fff1e8,#ffe0cc);box-shadow:inset 0 0 0 1px #ffc9b0,0 6px 14px rgba(255,90,31,.14);transition:transform .55s var(--spring),width .45s var(--out)}
+.nav-item{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8c8590;font-size:11px;font-weight:800;transition:color .3s}
+.nav-icon{height:24px;display:grid;place-items:center;font-size:18px;transition:transform .5s var(--spring)}
+.nav-item.active{color:var(--or)}
+.nav-item.active .nav-icon{transform:translateY(-3px) scale(1.15)}
+.nav-item:active .nav-icon{transform:scale(.82)}
+
+/* تنبيه الموسيقى */
+.music-hint{position:fixed;z-index:11;left:50%;bottom:90px;white-space:nowrap;padding:10px 16px;border-radius:20px;background:#fff;color:#d4502b;border:1px solid #ffd3bd;font-size:13px;font-weight:800;box-shadow:0 12px 30px rgba(255,90,31,.18);opacity:0;pointer-events:none;transform:translate(-50%,20px);transition:opacity .4s,transform .5s var(--spring)}
+.music-hint.show{opacity:1;transform:translate(-50%,0)}
+
+/* النوافذ المنبثقة */
+.modal-overlay{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(255,247,240,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal-overlay.show{display:flex;animation:fadeIn .25s ease both}
+.modal{width:100%;max-width:370px;padding:26px;border-radius:24px;background:#fff;border:1px solid #f3e1d7;text-align:center;box-shadow:0 30px 70px rgba(255,90,31,.2);animation:pop .5s var(--spring) both}
+.modal-icon{display:inline-block;font-size:40px;margin-bottom:12px;animation:float 3s ease-in-out infinite}
+.modal h3{font-size:20px;font-weight:950;margin-bottom:10px}
+.modal p{color:#776d78;font-size:13px;line-height:1.9;white-space:pre-line}
+.modal-input{width:100%;padding:12px;margin-top:12px;border:1px solid #f1d4c4;border-radius:12px;font-size:15px;text-align:center;outline:none;background:#fffaf7}
+.modal-input:focus{border-color:var(--or);box-shadow:0 0 0 4px rgba(255,90,31,.12)}
+.modal-close{width:100%;min-height:46px;margin-top:18px;padding:12px;border:none;border-radius:13px;background:linear-gradient(110deg,#ff4a14,#ff8a2e);color:#fff;font-weight:900;box-shadow:0 10px 22px rgba(255,74,20,.25);transition:transform .35s var(--spring)}
+.modal-close:hover{transform:translateY(-2px)}
+
+/* عناصر مؤقتة */
+.ripple-host{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);opacity:.85;pointer-events:none;animation:ripple .6s var(--out) forwards}
+.spark{position:fixed;z-index:9998;width:8px;height:8px;border-radius:50%;pointer-events:none;box-shadow:0 0 10px currentColor}
+
+/* ===== الحركات ===== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes counter{to{transform:rotate(-360deg)}}
+@keyframes spinA{to{--a:360deg}}
+@keyframes orbMove{0%{transform:translate(0,0) scale(1)}100%{transform:translate(70px,-50px) scale(1.18)}}
+@keyframes beamMove{0%{transform:translateX(-160px) rotate(18deg)}100%{transform:translateX(120vw) rotate(18deg)}}
+@keyframes floorMove{to{background-position:0 56px}}
+@keyframes glowPulse{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes gradientShift{to{background-position:300% 0}}
+@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes sweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 12px 26px rgba(255,74,20,.34)}50%{box-shadow:0 12px 42px rgba(255,74,20,.56)}}
+@keyframes eqBar{from{height:20%}to{height:100%}}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+@keyframes pingG{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%,100%{box-shadow:0 0 0 9px transparent}}
+@keyframes pingO{0%{box-shadow:0 0 0 0 rgba(255,90,31,.5)}70%,100%{box-shadow:0 0 0 9px transparent}}
+@keyframes tick{to{transform:translateX(-50%)}}
+@keyframes pathWave{0%,100%{background:#f3d6c8;transform:scale(1)}30%{background:#ffb400;transform:scale(1.45)}60%{background:#f3d6c8;transform:scale(1)}}
+@keyframes advA{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+@keyframes advB{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}
+@keyframes vsPop{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* تخطيط الشاشات الضيقة */
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .hero-stack{display:none}
+  .hero-content{max-width:100%}
+}
+</style>
+<style id="fc-phone-lite">
+@media (orientation:landscape) and (max-height:520px){
+  .orb,.beam,.cursor-glow{display:none!important}
+  .floor{animation:none!important}
+  .brand span,.avatar-ring,.hero-wrap,.hero::before,.hero::after,
+  .hero-button,.hero-button::before,.hero-button::after,
+  .mode-icon,.path i,.av,.vs{animation:none!important}
+  .stack{animation:none!important;filter:none!important}
+  .ticker{transform:none!important}
+  .bottom-nav,.modal-overlay,.fc-lb-overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .modal-overlay,.fc-lb-overlay{background:rgba(255,247,240,.94)!important}
+}
+#fcSet{align-items:flex-start!important;overflow-y:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,244,230,.94)!important}
+#fcSet .fs-card{margin:auto!important}
+#fcSet .fs-head::before,#fcSet .fs-head::after{animation:none!important}
+</style>
+<style id="fc-phone-nav">
+@media (orientation:landscape) and (max-height:520px){
+  .app{padding-bottom:72px}
+  .bottom-nav{height:50px;bottom:6px;width:min(440px,calc(100% - 24px));padding:4px;border-radius:20px}
+  .nav-icon{height:18px;font-size:15px}
+  .nav-item{font-size:10px;gap:1px}
+  .hero{min-height:190px}
+}
+</style>
+<style id="fc-leaderboard-v3-style">
+.fc-lb-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px;background:rgba(255,240,226,.93);}
+.fc-lb-panel{display:flex;flex-direction:column;width:min(660px,100%);max-height:calc(100vh - 28px);overflow:hidden;direction:rtl;background:#fff;color:#2b1505;border-radius:22px;border:1px solid #ffd9bd;box-shadow:0 20px 50px rgba(255,90,20,.22);}
+.fc-lb-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:linear-gradient(110deg,#ff4a14,#ff7a1f 60%,#ffb35c);color:#fff;}
+.fc-lb-kicker{font-size:10px;font-weight:900;letter-spacing:.14em;opacity:.92;}
+.fc-lb-title{margin:2px 0 0;font-size:22px;font-weight:950;color:#fff;}
+.fc-lb-close{cursor:pointer;padding:8px 14px;color:#fff;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.5);border-radius:12px;font-family:inherit;font-weight:800;}
+.fc-lb-timer{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#fff6ee;border-bottom:1px solid #ffe3cf;}
+.fc-lb-timer-text{min-width:0;}
+.fc-lb-timer-label{font-size:13px;font-weight:900;color:#7a4a1e;}
+.fc-lb-timer-note{font-size:11px;font-weight:700;color:#a8774a;margin-top:2px;}
+.fc-lb-clock{flex-shrink:0;direction:ltr;unicode-bidi:isolate;font-size:24px;font-weight:950;color:#ff5a14;font-variant-numeric:tabular-nums;letter-spacing:.04em;padding:4px 14px;background:#fff;border:1px solid #ffd2b0;border-radius:12px;}
+.fc-lb-tabs{flex-shrink:0;display:flex;gap:8px;padding:10px 14px 0;background:#fff;}
+.fc-lb-tab{flex:1;padding:10px;cursor:pointer;color:#a8774a;background:#fff6ee;border:1px solid #ffe3cf;border-radius:12px;font-family:inherit;font-size:14px;font-weight:900;}
+.fc-lb-tab.is-active{color:#fff;background:linear-gradient(110deg,#ff4a14,#ff8a2e);border-color:transparent;}
+.fc-lb-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.fc-lb-table{display:grid;gap:8px;padding:10px 14px 14px;}
+.fc-lb-thead,.fc-lb-row{display:grid;grid-template-columns:56px minmax(0,1fr) 120px;align-items:center;gap:10px;padding:0 14px;}
+.fc-lb-thead{height:26px;color:#a8774a;font-size:11px;font-weight:900;}
+.fc-lb-row{min-height:64px;padding-top:8px;padding-bottom:8px;background:#fffaf6;border:1px solid #ffe3cf;border-radius:16px;}
+.fc-lb-row.fc-lb-first{background:linear-gradient(100deg,#fff0de,#fffaf6);border-color:#ffc58f;}
+.fc-lb-pos{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:16px;font-weight:950;color:#a8774a;background:#fff;border:1px solid #ffe3cf;}
+.fc-lb-pos-1{color:#fff;background:linear-gradient(135deg,#ffcf3d,#ff9f1a);border-color:transparent;}
+.fc-lb-pos-2{color:#fff;background:linear-gradient(135deg,#c3ccd6,#8d99a8);border-color:transparent;}
+.fc-lb-pos-3{color:#fff;background:linear-gradient(135deg,#e2a063,#b8672a);border-color:transparent;}
+.fc-lb-player{display:flex;align-items:center;gap:11px;min-width:0;}
+.fc-lb-avatar{width:44px;height:44px;flex:0 0 44px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid #ffe3cf;}
+.fc-lb-names{display:grid;gap:3px;min-width:0;}
+.fc-lb-name{font-size:15px;font-weight:900;color:#2b1505;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fc-lb-sub{font-size:12px;color:#9a6a3c;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fc-lb-end{text-align:end;}
+.fc-lb-score{display:grid;gap:3px;min-width:0;text-align:end;}
+.fc-lb-points{font-size:17px;font-weight:950;color:#ff5a14;}
+.fc-lb-empty{padding:40px 20px;text-align:center;color:#9a6a3c;font-weight:800;}
+@media (max-width:480px){
+  .fc-lb-thead,.fc-lb-row{grid-template-columns:44px minmax(0,1fr) 90px;gap:6px;padding-left:10px;padding-right:10px;}
+  .fc-lb-pos{width:32px;height:32px;font-size:14px;}
+  .fc-lb-avatar{width:36px;height:36px;flex-basis:36px;}
+  .fc-lb-name{font-size:13px;}
+  .fc-lb-points{font-size:14px;}
+  .fc-lb-sub{font-size:10px;}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .fc-lb-overlay{padding:6px;}
+  .fc-lb-panel{width:min(780px,100%);max-height:calc(100vh - 12px);border-radius:16px;}
+  .fc-lb-head{padding:7px 14px;}
+  .fc-lb-kicker{display:none;}
+  .fc-lb-title{font-size:17px;margin:0;}
+  .fc-lb-close{padding:5px 12px;}
+  .fc-lb-timer{padding:6px 14px;}
+  .fc-lb-timer-note{display:none;}
+  .fc-lb-clock{font-size:18px;padding:2px 10px;}
+  .fc-lb-tabs{padding:6px 12px 0;}
+  .fc-lb-tab{padding:6px;font-size:13px;}
+  .fc-lb-table{padding:8px 12px 10px;gap:6px;}
+  .fc-lb-row{min-height:52px;padding-top:5px;padding-bottom:5px;}
+  .fc-lb-avatar{width:38px;height:38px;flex-basis:38px;}
+  .fc-lb-pos{width:32px;height:32px;font-size:14px;}
+}
+</style>
+<style id="fc-red-lb">.fc-lb-overlay{background:rgba(0,0,0,.92)!important}.fc-lb-panel{background:#0b0b0d;color:#fff;border:2px solid #e10600;border-radius:18px;box-shadow:0 0 0 1px rgba(225,6,0,.35),0 0 28px rgba(225,6,0,.55),inset 0 0 30px rgba(225,6,0,.12)}.fc-lb-head{background:linear-gradient(110deg,#5a0000,#b30000 55%,#e10600);clip-path:polygon(0 0,100% 0,100% 100%,2.5% 100%)}.fc-lb-kicker{color:#ffd400;opacity:1}.fc-lb-title{color:#fff;text-shadow:0 0 12px rgba(255,255,255,.25)}.fc-lb-close{color:#fff;background:transparent;border:1px solid #fff}.fc-lb-timer{background:#140505;border-bottom:1px solid rgba(225,6,0,.5)}.fc-lb-timer-label{color:#fff}.fc-lb-timer-note{color:#b8a58a}.fc-lb-clock{color:#ffd400;background:#000;border:1px solid #e10600;box-shadow:0 0 10px rgba(225,6,0,.45)}.fc-lb-tabs{background:#0b0b0d}.fc-lb-tab{color:#d9c9a8;background:#161012;border:1px solid rgba(225,6,0,.55)}.fc-lb-tab.is-active{color:#000;background:linear-gradient(110deg,#ffd400,#ffb800);border-color:#ffd400}.fc-lb-thead{color:#b8a58a}.fc-lb-row{background:#131012;border:1px solid rgba(225,6,0,.4)}.fc-lb-row.fc-lb-first{background:linear-gradient(100deg,#2a2000,#131012);border-color:#ffd400;box-shadow:0 0 14px rgba(255,212,0,.35)}.fc-lb-pos{color:#d9c9a8;background:#000;border:1px solid rgba(225,6,0,.6)}.fc-lb-pos-1{color:#fff;background:linear-gradient(135deg,#ffcf3d,#ff9f1a);border-color:transparent}.fc-lb-pos-2{color:#fff;background:linear-gradient(135deg,#c3ccd6,#8d99a8);border-color:transparent}.fc-lb-pos-3{color:#fff;background:linear-gradient(135deg,#e2a063,#b8672a);border-color:transparent}.fc-lb-avatar{background:#fff;border:1px solid #e10600}.fc-lb-name{color:#fff}.fc-lb-sub{color:#b8a58a}.fc-lb-points{color:#ffd400}.fc-lb-empty{color:#b8a58a}</style>
+<style id="fc-red-home">html,body{background:#000}.game-screen{background:#000}.mesh{background:radial-gradient(ellipse at 0% 100%,#5a0000 0%,transparent 42%),radial-gradient(ellipse at 100% 0%,#3a0000 0%,transparent 40%),#000}.orb,.beam,.floor,.cursor-glow,.welcome{display:none!important}.game-screen::after{content:"";position:absolute;inset:4px;z-index:12;pointer-events:none;border:2px solid #ff1f1f;border-radius:10px;box-shadow:inset 0 0 26px rgba(255,0,0,.55),0 0 18px rgba(255,0,0,.5)}.app{direction:rtl}.header{direction:ltr;gap:10px;padding:10px 14px 2px}.brand{display:flex;align-items:center;flex:none;font-size:0}.brand img{height:clamp(38px,11vh,56px);width:auto}.header-actions{margin-left:auto;gap:8px}.icon-button{width:42px;height:42px;border-radius:10px;background:#120000;border:1px solid #ff2a2a;color:#fff;box-shadow:0 0 10px rgba(255,0,0,.45)}.icon-button:hover{border-color:#ff7a7a;box-shadow:0 0 16px rgba(255,0,0,.7)}.icon-button svg{width:22px;height:22px;display:block}.eq i{background:#ff3030}#musicToggle.is-muted .eq i{background:#777}.pbox{direction:ltr;display:flex;align-items:center;gap:10px;flex:none;padding:6px 10px;border:1px solid #ff2a2a;border-radius:14px;background:#0b0000;color:#fff;box-shadow:0 0 12px rgba(255,0,0,.45)}.pbox-t{direction:rtl;text-align:right}.pbox-t b{display:block;font-size:13px;font-weight:900;color:#fff}.pbox .player-status{margin-top:2px;color:#ff3b3b;font-size:11px;justify-content:flex-end}.pbox .live-dot{display:none}.pbox-av{width:40px;height:40px;border-radius:10px;background:#fff;color:#e31212;display:grid;place-items:center}.pbox-av svg{width:26px;height:26px}.section-head h3{color:#fff}.pill{background:#1a0000;color:#ff4a4a;border:1px solid #7a0000}.hero-wrap{background:#ff1f1f;animation:none;padding:2px;box-shadow:0 0 18px rgba(255,0,0,.7),0 0 40px rgba(255,0,0,.3)}.hero{background:linear-gradient(115deg,#ffe9e6,#fff4f2 60%,#fff)}.season-label{border-color:#ffb3b3;color:#d01010}.gradient-text{background:linear-gradient(90deg,#ff1f1f,#c40000);-webkit-background-clip:text;background-clip:text;color:transparent;animation:none}.stat{border-color:#ffc9c9}.stat b{color:#e01010}.hero-button{background:linear-gradient(180deg,#e41212,#a00000);box-shadow:0 8px 20px rgba(255,0,0,.4);animation:none}.mode{border:2px solid #ff1f1f;box-shadow:0 0 14px rgba(255,0,0,.55)}.mode.fire{background:linear-gradient(120deg,#fff,#fff0ee)}.mode-type{color:#e01010}.chips span{border-color:#ffb3b3;color:#c01010}.mode-button{background:linear-gradient(180deg,#e41212,#a00000);box-shadow:0 6px 16px rgba(255,0,0,.35)}.quick{border:2px solid #ff1f1f;box-shadow:0 0 14px rgba(255,0,0,.55);background:#fff}.quick-icon{background:transparent;color:#ffc400}.quick[data-page=chat] .quick-icon{color:#111}.quick-icon svg{width:30px;height:30px;display:block}.quick-arrow{color:#e01010}.bottom-nav{background:#050505;border:2px solid #ff1f1f;border-radius:22px;box-shadow:0 0 18px rgba(255,0,0,.6);backdrop-filter:none;-webkit-backdrop-filter:none}.nav-indicator{background:linear-gradient(180deg,#e41212,#8a0000);box-shadow:0 0 12px rgba(255,0,0,.6)}.nav-item,.nav-item.active{color:#fff}.nav-item[data-page=ranking] .nav-icon{color:#ffc400}.nav-icon svg{width:22px;height:22px;display:block}.music-hint{background:#0b0000;color:#fff;border-color:#ff2a2a}.modal-overlay{background:rgba(0,0,0,.82)!important}.modal{border:2px solid #ff1f1f;box-shadow:0 0 30px rgba(255,0,0,.5)}.modal-close{background:linear-gradient(180deg,#e41212,#a00000)}@media (orientation:landscape) and (max-height:520px){.nav-icon svg{width:18px;height:18px}.icon-button{width:38px;height:38px}.brand img{height:38px}.pbox-av{width:34px;height:34px}}.ticker{background:#0b0000;border:1px solid #7a0000;box-shadow:none;color:#fff;transform:none}.ticker-group span{display:inline-flex;align-items:center;gap:6px}.ticker-group svg{color:#ff3b3b}[data-ico] svg{width:1em;height:1em}.mode-icon svg{width:26px;height:26px;color:#e01010}.av svg{width:22px;height:22px;color:#0288d1}.ticker-group i{display:inline-flex}.ticker{min-height:40px;flex:none;align-self:start;display:flex;align-items:center;padding:0;border-radius:10px}.ticker-track{align-items:center;line-height:40px}.ticker-group span{line-height:40px}</style><style id="fc-red-room">html body #fcRoomMatchRoot{background:radial-gradient(ellipse at 90% 5%,rgba(225,6,0,.35),transparent 42%),radial-gradient(ellipse at 5% 95%,rgba(225,6,0,.28),transparent 42%),rgba(0,0,0,.94);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}html body #fcRoomMatchRoot .fc-rm-card{background:#0b0b0d;border:2px solid #e10600;box-shadow:0 0 0 1px rgba(225,6,0,.35),0 0 28px rgba(225,6,0,.55),inset 0 0 30px rgba(225,6,0,.12);color:#fff}html body #fcRoomMatchRoot .fc-rm-card::before{background:linear-gradient(90deg,transparent,#e10600,#ffd400,transparent)}html body #fcRoomMatchRoot .fc-rm-card::after{content:"";position:absolute;inset:0;background:url(images/Fore.png) center/60% no-repeat;opacity:.07;pointer-events:none;z-index:0}html body #fcRoomMatchRoot .fc-rm-head{border-bottom:0;padding:12px 16px;border-radius:12px;background:linear-gradient(110deg,#5a0000,#b30000 55%,#e10600)}html body #fcRoomMatchRoot .fc-rm-head span{color:#fff}html body #fcRoomMatchRoot button{color:#fff;background:#161012;border:1px solid rgba(225,6,0,.55)}html body #fcRoomMatchRoot button:hover{color:#fff;background:#241416;border-color:#ffd400}html body #fcRoomMatchRoot button.fc-rm-danger{color:#fff;background:linear-gradient(110deg,#8a0000,#e10600);border-color:#e10600}html body #fcRoomMatchRoot button.fc-rm-danger:hover{background:linear-gradient(110deg,#a00000,#ff2a1f);border-color:#ff6b61}html body #fcRoomMatchRoot button[data-hide]{background:transparent;border:1px solid #fff;color:#fff}html body #fcRoomMatchRoot button[data-hide]:hover{background:rgba(255,255,255,.12);border-color:#fff}html body #fcRoomMatchRoot button.fc-rm-primary{color:#000;background:linear-gradient(110deg,#ffd400,#ffb800);border:0;box-shadow:0 0 14px rgba(255,212,0,.35)}html body #fcRoomMatchRoot button.fc-rm-primary:hover{color:#000;background:linear-gradient(110deg,#ffe14a,#ffc61a);box-shadow:0 0 18px rgba(255,212,0,.5)}html body #fcRoomMatchRoot .fc-rm-meta{background:#000;border:1px solid rgba(225,6,0,.6)}html body #fcRoomMatchRoot [data-room-code]{color:#ffd400}html body #fcRoomMatchRoot .fc-rm-score{color:#fff}html body #fcRoomMatchRoot .fc-rm-progress{color:#ffd400}html body #fcRoomMatchRoot .fc-rm-status{background:#1c1c1f;border:1px solid #4a4a50;color:#e6e6e6}html body #fcRoomMatchRoot .fc-rm-question{background:#0b0b0d;border:1px solid rgba(225,6,0,.6);color:#fff}html body #fcRoomMatchRoot .fc-rm-options button{background:#1c1c1f;border:1px solid #4a4a50;color:#fff}html body #fcRoomMatchRoot .fc-rm-options button:hover{background:linear-gradient(110deg,#ffd400,#ffb800);border-color:#ffd400;color:#000;box-shadow:0 0 16px rgba(255,212,0,.4)}html body #fcRoomMatchRoot .fc-rm-options button:disabled:hover{background:#1c1c1f;color:#fff;border-color:#4a4a50;box-shadow:none}html body #fcRoomMatchRoot .fc-rm-feedback{color:#ffd400}html body .modal-close[onclick*="submitJoinRoom"]{background:linear-gradient(110deg,#8a0000,#e10600)!important;color:#fff}</style>
+</head>
+<body>
+<div class="game-screen" id="gameScreen">
+  <div class="mesh" aria-hidden="true">
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span>
+    <span class="beam b1"></span><span class="beam b2"></span>
+    <div class="floor"></div>
+  </div>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <main class="app">
+    <header class="header full reveal" style="--d:0ms">
+      <div class="brand"><img src="images/Fore.png" alt="FIRECLASH"></div>
+      <div class="header-actions">
+        <button class="icon-button magnetic" id="musicToggle" type="button" aria-pressed="true" aria-label="كتم الموسيقى" title="الموسيقى">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button class="icon-button magnetic" id="notificationButton" type="button" aria-label="الإشعارات"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></button>
+        <button class="icon-button magnetic" id="settingsButton" type="button" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+      </div>
+    <div class="pbox"><div class="pbox-t"><b>أهلًا أيها المقاتل!</b><div class="player-status"><span class="live-dot"></span>ملف لاعب تجريبي</div></div><div class="pbox-av"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.4 8.5-7.4s8.5 2.8 8.5 7.4z"/></svg></div></div></header>
+
+    <div class="ticker full reveal" style="--d:60ms" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group"><span><i data-ico="swords"></i> اختبر معرفتك</span><span><i data-ico="flame"></i> ارتقِ عبر 33 مستوى</span><span><i data-ico="trophy"></i> تنافس على القمة</span><span><i data-ico="zap"></i> 2000 سؤال</span><span><i data-ico="target"></i> تحدَّ أصدقاءك</span></div>
+        <div class="ticker-group"><span><i data-ico="swords"></i> اختبر معرفتك</span><span><i data-ico="flame"></i> ارتقِ عبر 33 مستوى</span><span><i data-ico="trophy"></i> تنافس على القمة</span><span><i data-ico="zap"></i> 2000 سؤال</span><span><i data-ico="target"></i> تحدَّ أصدقاءك</span></div>
+      </div>
+    </div>
+
+    
+
+    <section class="col">
+      <div class="hero-wrap reveal" style="--d:160ms">
+        <div class="hero">
+          <div class="hero-inner">
+            <div class="hero-content">
+              <div class="season-label"><span class="live-dot o"></span>الموسم الأول • قيد التجهيز</div>
+              <h1>هل أنت مستعد<br><span class="gradient-text">للتحدي؟</span></h1>
+              <p>أثبت معرفتك، واجه المنافسين، واصنع مكانك بين أبطال FIRECLASH.</p>
+              <div class="stats">
+                <div class="stat"><b data-count="33">0</b><small>مستوى</small></div>
+                <div class="stat"><b data-count="2000">0</b><small>سؤال</small></div>
+                <div class="stat"><b data-count="15">0</b><small>سؤالًا لكل مباراة</small></div>
+              </div>
+              <button class="hero-button magnetic ripple-host" id="startButton" type="button">اكتشف أنماط اللعب ←</button>
+            </div>
+            <div class="hero-stack" aria-hidden="true">
+              <img class="stack s1" src="images/7.jpg" alt="">
+              <img class="stack s2" src="images/15.jpg" alt="">
+              <img class="stack s3" src="images/33.jpg" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="--d:300ms">
+        <div class="section-head"><h3>الوصول السريع</h3><span class="pill">MORE</span></div>
+        <div class="quick-grid">
+          <button class="quick tilt ripple-host" type="button" data-page="chat">
+            <span class="quick-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM10.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM14.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z"/></svg></span>
+            <b>الدردشة</b>
+            <small>تواصل مع اللاعبين</small>
+            <span class="quick-arrow">←</span>
+          </button>
+          <button class="quick tilt ripple-host" type="button" data-page="ranking">
+            <span class="quick-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10v2h3v2.5c0 2-1.5 3.6-3.4 3.9A5.5 5.5 0 0 1 13 15.4V18h3v2H8v-2h3v-2.6a5.5 5.5 0 0 1-3.6-3C5.5 12.1 4 10.5 4 8.5V6h3z"/></svg></span>
+            <b>لوحة المتصدرين</b>
+            <small>اكتشف الأبطال</small>
+            <span class="quick-arrow">←</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="col" id="modesSection">
+      <div class="section-head reveal" style="--d:220ms"><h3>اختر ساحة التحدي</h3><span class="pill">GAME MODES</span></div>
+
+      <div class="reveal" style="--d:280ms">
+        <article class="mode fire tilt">
+          <div class="glow"></div>
+          <div class="mode-content">
+            <div class="mode-top">
+              <span class="mode-type">FREE FIRE • RANKED</span>
+              <div class="mode-icon" data-ico="flame"></div>
+            </div>
+            <h4>فري فاير رانكد</h4>
+            <p>اختبر معرفتك بعالم Free Fire وتقدّم نحو أعلى الرتب عبر 33 مستوى.</p>
+            <div class="chips"><span>33 مستوى</span><span>2000 سؤال</span><span>15 سؤالًا لكل مباراة</span></div>
+            <div class="path" aria-hidden="true"></div>
+            <div class="mode-bottom">
+              <span class="mode-info">نظام الرتب والمستويات</span>
+              <button class="mode-button magnetic ripple-host" type="button" data-mode="freefire">دخول الساحة</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="reveal" style="--d:360ms">
+        <article class="mode rooms tilt">
+          <div class="glow"></div>
+          <div class="mode-content">
+            <div class="mode-top">
+              <span class="mode-type blue">CUSTOM ROOMS • 1v1</span>
+              <div class="mode-icon" data-ico="swords"></div>
+            </div>
+            <h4>غرف التحدي الخاصة</h4>
+            <p>أنشئ غرفة خاصة أو انضم برمز لتتحدى أصدقاءك مباشرة.</p>
+            <div class="chips blue"><span>1 ضد 1</span><span>30 سؤالًا</span><span>مباشر</span></div>
+            <div class="duel" aria-hidden="true"><span class="av a" data-ico="shield"></span><span class="vs">VS</span><span class="av b" data-ico="zap"></span></div>
+            <div class="mode-bottom">
+              <button class="mode-button blue magnetic ripple-host" id="createRoomBtn" type="button">إنشاء غرفة</button>
+              <button class="mode-button gray magnetic ripple-host" id="joinRoomBtn" type="button">انضمام برمز</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-nav">
+    <span class="nav-indicator" id="navIndicator"></span>
+    <button class="nav-item active" type="button" data-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19V11.5h3z"/></svg></span>الرئيسية</button>
+    <button class="nav-item" type="button" data-page="ranking"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10v2h3v2.5c0 2-1.5 3.6-3.4 3.9A5.5 5.5 0 0 1 13 15.4V18h3v2H8v-2h3v-2.6a5.5 5.5 0 0 1-3.6-3C5.5 12.1 4 10.5 4 8.5V6h3z"/></svg></span>المتصدرون</button>
+    <button class="nav-item" type="button" data-page="chat"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM10.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM14.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z"/></svg></span>الدردشة</button>
+    <button class="nav-item" type="button" data-page="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.4 8.5-7.4s8.5 2.8 8.5 7.4z"/></svg></span>حسابي</button>
+  </footer>
+
+  <div class="music-hint" id="musicHint">اضغط في أي مكان لتشغيل الموسيقى <i data-ico="audio-lines"></i></div>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-icon" id="modalIcon" data-ico="swords"></div>
+      <h3 id="modalTitle">FIRECLASH</h3>
+      <p id="modalMessage"></p>
+      <div id="modalExtraContent"></div>
+      <button class="modal-close" id="closeModal" type="button">حسنًا</button>
+    </div>
+  </div>
+  <audio id="backgroundMusic" preload="auto"></audio>
+</div>
+
+<script>
+const API_BASE = "https://a-l-titize-challenge.ethiodeploy.app";
+const token = localStorage.getItem("fireclash_access_token") || "";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const gameScreen = document.getElementById("gameScreen");
+
+/* إحداثيات صحيحة حتى عند تدوير الشاشة */
+function localPoint(e) {
+  const r = gameScreen.getBoundingClientRect();
+  if (!window.matchMedia("(orientation: portrait)").matches) {
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const dx = e.clientX - cx, dy = e.clientY - cy;
+  const w = gameScreen.offsetWidth, h = gameScreen.offsetHeight;
+  return { x: w / 2 + dy, y: h / 2 - dx };
+}
+
+/* ===== الموسيقى ===== */
+const MUSIC = {
+  tracks: [
+    "audio/V70bp6af.mp3",
+    "audio/wgOpj9Jq.mp3",
+    "audio/RlYcmDCd.mp3",
+    "audio/DzckXjUK.mp3",
+    "audio/bt3N0jCF.mp3"
+  ],
+  volume: 0.35
+};
+const backgroundMusic = document.getElementById("backgroundMusic");
+const musicToggle = document.getElementById("musicToggle");
+const musicHint = document.getElementById("musicHint");
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const musicOrder = shuffle(MUSIC.tracks.map((_, i) => i));
+let orderPos = 0;
+let muted = localStorage.getItem("fc_music_muted") === "1";
+let fadeFrame = 0;
+let consecutiveErrors = 0;
+let resumeOnShow = false;
+let gestureDone = false;
+function fadeVolume(target, ms, done) {
+  cancelAnimationFrame(fadeFrame);
+  if (reduceMotion || ms <= 0) {
+    backgroundMusic.volume = target;
+    if (done) done();
+    return;
+  }
+  const start = backgroundMusic.volume;
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    const eased = k * k * (3 - 2 * k);
+    backgroundMusic.volume = Math.max(0, Math.min(1, start + (target - start) * eased));
+    if (k < 1) fadeFrame = requestAnimationFrame(step);
+    else if (done) done();
+  };
+  fadeFrame = requestAnimationFrame(step);
+}
+function loadTrack(pos) {
+  orderPos = ((pos % musicOrder.length) + musicOrder.length) % musicOrder.length;
+  backgroundMusic.src = MUSIC.tracks[musicOrder[orderPos]];
+  backgroundMusic.load();
+}
+function showHint() { musicHint.classList.add("show"); }
+function hideHint() { musicHint.classList.remove("show"); }
+function updateMusicUI() {
+  const playing = !backgroundMusic.paused && !muted;
+  musicToggle.classList.toggle("is-playing", playing);
+  musicToggle.classList.toggle("is-muted", muted);
+  musicToggle.setAttribute("aria-pressed", String(!muted));
+  musicToggle.setAttribute("aria-label", muted ? "تشغيل الموسيقى" : "كتم الموسيقى");
+  musicToggle.title = muted ? "مكتومة" : (playing ? "تعمل الآن" : "متوقفة");
+}
+function startMusic() {
+  if (muted) return;
+  if (!backgroundMusic.getAttribute("src")) loadTrack(orderPos);
+  if (!backgroundMusic.paused) {
+    fadeVolume(curVol(), 400);
+    updateMusicUI();
+    return;
+  }
+  backgroundMusic.volume = 0;
+  const attempt = backgroundMusic.play();
+  if (attempt && attempt.then) {
+    attempt.then(() => {
+      consecutiveErrors = 0;
+      hideHint();
+      fadeVolume(curVol(), 2200);
+      updateMusicUI();
+    }).catch((error) => {
+      if (error && error.name === "NotAllowedError") showHint();
+      updateMusicUI();
+    });
+  }
+}
+function pauseMusic() {
+  fadeVolume(0, 600, () => {
+    backgroundMusic.pause();
+    updateMusicUI();
+  });
+}
+function toggleMusic() {
+  muted = !muted;
+  localStorage.setItem("fc_music_muted", muted ? "1" : "0");
+  if (muted) pauseMusic();
+  else startMusic();
+  updateMusicUI();
+}
+function curVol() { var v = parseInt(localStorage.getItem("fc_music_volume"), 10); return isNaN(v) ? MUSIC.volume : Math.max(0, Math.min(1, v / 100)); }
+window.addEventListener("fc:music-settings", (e) => { const d = e.detail || {}; muted = !!d.muted; if (muted) { pauseMusic(); } else if (backgroundMusic.paused) { startMusic(); } else { fadeVolume(curVol(), 300); } updateMusicUI(); });
+musicToggle.addEventListener("click", toggleMusic);
+backgroundMusic.addEventListener("ended", () => {
+  loadTrack(orderPos + 1);
+  startMusic();
+});
+backgroundMusic.addEventListener("error", () => {
+  consecutiveErrors++;
+  if (consecutiveErrors >= MUSIC.tracks.length) {
+    updateMusicUI();
+    return;
+  }
+  setTimeout(() => {
+    loadTrack(orderPos + 1);
+    startMusic();
+  }, 800);
+});
+backgroundMusic.addEventListener("play", updateMusicUI);
+backgroundMusic.addEventListener("pause", updateMusicUI);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (!backgroundMusic.paused && !muted) {
+      resumeOnShow = true;
+      backgroundMusic.pause();
+    }
+  } else if (resumeOnShow) {
+    resumeOnShow = false;
+    startMusic();
+  }
+});
+loadTrack(0);
+if (!muted) startMusic();
+else updateMusicUI();
+
+/* ===== الشاشة الأفقية ===== */
+async function tryLandscapeLock() {
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (error) {}
+}
+function onFirstGesture(event) {
+  if (event && event.target && event.target.closest && event.target.closest("#musicToggle")) return;
+  if (gestureDone) return;
+  gestureDone = true;
+  document.removeEventListener("pointerdown", onFirstGesture);
+  document.removeEventListener("keydown", onFirstGesture);
+  tryLandscapeLock();
+  startMusic();
+}
+document.addEventListener("pointerdown", onFirstGesture);
+document.addEventListener("keydown", onFirstGesture);
+
+/* ===== النوافذ المنبثقة ===== */
+const overlay = document.getElementById("modalOverlay");
+const modalIcon = document.getElementById("modalIcon");
+const modalTitle = document.getElementById("modalTitle");
+const modalMessage = document.getElementById("modalMessage");
+const modalExtraContent = document.getElementById("modalExtraContent");
+const FC_ICO={"swords":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m13 19 6-6" /> <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5" /> <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586" /> <path d="m16 16 4 4" /> <path d="m19 21 2-2" /> <path d="m5 14 4 4" /> <path d="m5 21-2-2" /> <path d="M7.5 16.5 4 20" /> </svg>`,"flame":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /> </svg>`,"trophy":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /> </svg>`,"zap":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /> </svg>`,"target":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /> </svg>`,"shield":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> </svg>`,"audio-lines":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /> </svg>`,"settings":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /> </svg>`,"message-circle":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> </svg>`,"log-out":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> </svg>`,"bell":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> </svg>`,"headphones":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /> </svg>`,"ticket":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /> </svg>`,"circle-check":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /> </svg>`,"circle-x":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /> </svg>`,"flag":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /> </svg>`,"party-popper":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /> </svg>`,"lightbulb":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /> </svg>`,"wrench":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /> </svg>`,"megaphone":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" /> </svg>`,"x":`<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg>`};function ico(n){return FC_ICO[n]||"";}
+document.querySelectorAll("[data-ico]").forEach(function(e){e.innerHTML=ico(e.getAttribute("data-ico"));});
+function openModal(icon, title, message, extraHTML = "") {
+  modalIcon.innerHTML = icon;
+  modalTitle.textContent = title;
+  modalMessage.textContent = message;
+  modalExtraContent.innerHTML = extraHTML;
+  overlay.classList.add("show");
+}
+function closeModal() {
+  overlay.classList.remove("show");
+  modalExtraContent.innerHTML = "";
+}
+document.getElementById("closeModal").addEventListener("click", closeModal);
+overlay.addEventListener("click", (event) => {
+  if (event.target === overlay) closeModal();
+});
+
+/* ===== الأزرار ===== */
+document.getElementById("joinRoomBtn").addEventListener("click", () => {
+  openModal(
+    ico("log-out"),
+    "الانضمام إلى غرفة",
+    "أدخل رمز الغرفة المكون من الحروف والأرقام للانضمام:",
+    `<input type="text" id="joinRoomCodeInput" placeholder="أدخل رمز الغرفة هنا" class="modal-input">
+     <button class="modal-close" style="margin-top: 10px; background: #01579b;" onclick="submitJoinRoom()">تأكيد الانضمام</button>`
+  );
+});
+document.getElementById("startButton").addEventListener("click", () => {
+  document.getElementById("modesSection").scrollIntoView({ behavior: "smooth" });
+});
+document.querySelectorAll("[data-mode]").forEach(button => {
+  button.addEventListener("click", () => {
+    if (button.dataset.mode === "freefire") window.location.href = "ranks.html";
+  });
+});
+(function () {
+  const nBtn = document.getElementById("notificationButton");
+  const nBase = String(API_BASE).replace(/\/+$/, "");
+  const nBadge = document.createElement("span");
+  nBadge.style.cssText = "position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#b3123a;color:#fff;font:700 11px/16px Arial,sans-serif;text-align:center;display:none;pointer-events:none";
+  nBtn.style.position = "relative";
+  nBtn.appendChild(nBadge);
+  let isAdmin = false;
+
+  async function nApi(path, method, body) {
+    try {
+      const res = await fetch(nBase + path, {
+        method: method || "GET",
+        headers: Object.assign({ Authorization: "Bearer " + token }, body ? { "Content-Type": "application/json" } : {}),
+        body: body ? JSON.stringify(body) : undefined
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      return { ok: res.ok, status: res.status, data: data };
+    } catch (e) {
+      return { ok: false, status: 0, data: null };
+    }
+  }
+  function el(tag, css, text) {
+    const e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function setBadge(n) {
+    nBadge.textContent = n > 99 ? "99+" : String(n);
+    nBadge.style.display = n > 0 ? "block" : "none";
+  }
+  async function refresh() {
+    if (!token) return;
+    const r = await nApi("/notifications");
+    if (r.ok && r.data) setBadge(r.data.unread || 0);
+  }
+  const TT = { notif: ["bell", "الإشعارات"], support: ["headphones", "دعم واقتراحات"], mine: ["ticket", "تذاكري"] }; function icl(n, t) { const e = document.createElement("span"); e.innerHTML = ico(n) + " "; e.appendChild(document.createTextNode(t)); return e; } const mkc = (tag, cls, text) => { const e = el(tag, "", text); e.className = cls; return e; }; function fd(d) { const t = new Date(d); const p = (n) => (n < 10 ? "0" : "") + n; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + " " + p(t.getHours()) + ":" + p(t.getMinutes()); } function hubStyle() { if (document.getElementById("fcHubStyle")) return; const s = document.createElement("style"); s.id = "fcHubStyle"; s.textContent = `.fch{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;direction:ltr;color:#fff;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 0% 100%,#4a0000 0%,transparent 45%),radial-gradient(ellipse at 100% 0%,#350000 0%,transparent 40%),#000;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow:hidden;animation:fchIn .22s ease}.fch::after{content:"";position:absolute;inset:3px;border:1px solid rgba(255,30,30,.5);box-shadow:inset 0 0 22px rgba(255,0,0,.3);pointer-events:none}.fch-hd{display:flex;align-items:center;justify-content:space-between;flex:none;height:56px;padding:6px 16px 2px;position:relative}.fch-logo{flex:none;width:61.8px;height:44px;background:url(images/fireclash-logo.png) no-repeat;background-size:153.45% 143.62%;background-position:52.71% 44.37%;mix-blend-mode:screen}.fch-ttl{position:relative;flex:1;max-width:540px;height:42px;margin:0 14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900}.fch-ttl::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#e41212,#8a0000);transform:skewX(-25deg);border:1px solid #ff5a5a;box-shadow:0 0 14px rgba(255,0,0,.6)}.fch-ttl span{position:relative}.fch-x{flex:none;width:56px;height:38px;border:1px solid #ff3a3a;background:#2a0000;color:#fff;font-size:22px;font-weight:900;transform:skewX(-25deg);cursor:pointer;box-shadow:0 0 10px rgba(255,0,0,.5)}.fch-x span{display:inline-block;transform:skewX(25deg)}.fch-mn{flex:1;min-height:0;display:flex;gap:8px;padding:4px 14px}.fch-sb{width:clamp(120px,19vw,170px);flex:none;display:flex;flex-direction:column;background:#090909;border:1px solid #3a0000;overflow-y:auto}.fch-it{position:relative;display:flex;align-items:center;gap:10px;direction:ltr;width:100%;padding:12px 10px;border-bottom:1px solid #2a2a2a;background:transparent;color:#fff;font-size:14px;font-weight:800;text-align:left;cursor:pointer}.fch-it .ic{font-size:22px;width:28px;text-align:center}.fch-it.on{background:linear-gradient(180deg,#ffd21f,#f5b000);color:#111}.fch-bd{position:absolute;top:3px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e11;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:900}.fch-ct{flex:1;min-width:0;overflow-y:auto;direction:rtl;-webkit-overflow-scrolling:touch;border:1px solid #3a0000;background:rgba(12,0,0,.55);padding:6px}.fch-ft{flex:none;margin:2px 16px 8px;padding:6px 14px;border:1px solid #7a0000;border-radius:14px;background:#0a0000;font-size:13px;direction:rtl;text-align:center;box-shadow:0 0 10px rgba(255,0,0,.25);min-height:18px}.fch-i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ffc400;color:#000;font-weight:900;line-height:18px;margin-left:8px;font-size:13px}.fch-nc{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;background:#0d0d0d;border:1px solid #444;border-radius:4px}.fch-nc.un{border-color:#e01010;box-shadow:0 0 8px rgba(255,0,0,.35)}.fch-ni{font-size:30px;width:40px;text-align:center;flex:none}.fch-nt{color:#ffc400;font-weight:900;font-size:16px}.fch-nb{font-size:13px;white-space:pre-wrap;word-break:break-word}.fch-nd{font-size:12px;color:#ccc;direction:ltr;flex:none}.fch-ng{color:#e01010;font-size:28px;font-weight:900;flex:none}.fch-tk{background:#0d0d0d;border:1px solid #444;border-radius:4px;padding:8px 10px;margin-bottom:6px}.fch-th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.fch-bg{padding:2px 10px;border-radius:12px;font-size:12px;font-weight:800;white-space:nowrap;color:#fff}.fch-bg.o{background:#e08a00}.fch-bg.r{background:#1fa355}.fch-bg.c{background:#777}.fch-rp{margin-top:6px;padding:6px 8px;background:#06200f;border-right:3px solid #1fa355;font-size:13px}.fch-dt{font-size:11px;color:#999;margin-top:4px;direction:ltr;text-align:right}.fch-two{display:flex;gap:8px;height:100%}.fch-pn{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto;border:1px solid #7a0000;background:rgba(14,0,0,.75);padding:6px 8px;box-shadow:0 0 12px rgba(255,0,0,.25)}.fch-ph{position:relative;text-align:center;font-size:16px;font-weight:900;color:#ffc400;padding:6px 0;margin-bottom:4px;flex:none}.fch-ph::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#c40e0e,#6a0000);transform:skewX(-25deg);border:1px solid #ff4a4a}.fch-ph span{position:relative}.fch-lb{font-size:13px;font-weight:800;margin:3px 2px 2px;flex:none}.fch-f{width:100%;box-sizing:border-box;background:#121212;color:#fff;border:1px solid #666;border-radius:6px;padding:5px 8px;font-size:13px;font-family:inherit;outline:none;direction:rtl}.fch-f:focus{border-color:#ffc400}.fch-f option{background:#111;color:#fff}.fch-ta{flex:1;min-height:46px;resize:none}.fch-c{flex:none;font-size:11px;color:#aaa;direction:ltr;text-align:left;margin:1px 2px}.fch-row{display:flex;gap:6px;flex:none}.fch-st{flex:none;min-height:16px;font-size:12px;color:#ff6a6a;font-weight:700;margin:2px 0}.fch-go{flex:none;display:block;margin:4px auto 0;min-width:60%;padding:7px 14px;border:0;background:linear-gradient(180deg,#ffd21f,#f5a800);color:#111;font-size:16px;font-weight:900;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);cursor:pointer;font-family:inherit}.fch-go:disabled{opacity:.6}.fch-sec{background:#222;color:#ffc400;margin-top:8px}.fch-ok{text-align:center;padding:10px 0}.fch-ck{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:#1fa355;color:#fff;font-size:38px;line-height:64px;font-weight:900;animation:fchPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes fchIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes fchPop{from{transform:scale(0)}to{transform:scale(1)}}`; document.head.appendChild(s); } function openHub(start) { hubStyle(); const old = document.getElementById("fcHub"); if (old) old.remove(); const un = parseInt(nBadge.textContent, 10) || 0; const ov = mkc("div", "fch"); ov.id = "fcHub"; const hd = mkc("div", "fch-hd"); const logo = mkc("div", "fch-logo"); const ttl = mkc("div", "fch-ttl"); const ti = el("span"); const tt = el("span"); ttl.append(ti, tt); const x = mkc("button", "fch-x"); x.type = "button"; x.appendChild(el("span", "", "")); x.firstChild.innerHTML = ico("x"); hd.append(logo, ttl, x); const mn = mkc("div", "fch-mn"); const sb = mkc("div", "fch-sb"); const ct = mkc("div", "fch-ct"); const ft = mkc("div", "fch-ft"); const bt = []; let cur = ""; let tok = 0; const sel = (opts) => { const s = mkc("select", "fch-f"); opts.forEach((o) => { const op = document.createElement("option"); op.value = o; op.textContent = o; s.appendChild(op); }); return s; }; const lbl = (t, req) => { const d = mkc("div", "fch-lb", t); if (req) d.prepend(el("b", "color:#ff2a2a", "* ")); return d; }; const panel = (icon, title) => { const p = mkc("div", "fch-pn"); const h = mkc("div", "fch-ph"); { const hs = el("span", ""); hs.innerHTML = ico(icon) + " "; hs.appendChild(document.createTextNode(title)); h.appendChild(hs); } p.appendChild(h); return p; }; const note = () => { ft.textContent = ""; ft.append(mkc("span", "fch-i", "!"), el("b", "color:#ffc400", "ملاحظة: "), document.createTextNode("ستقوم بمراجعة جميع الرسائل والاقتراحات في أقرب وقت ممكن.")); }; const total = (t, n) => { ft.textContent = ""; ft.append(document.createTextNode(t + ": "), el("b", "color:#ffc400;font-size:16px", String(n))); }; const msg = (t, red) => el("div", "text-align:center;padding:24px;font-weight:700;color:" + (red ? "#ff5a5a" : "#aaa"), t); async function submit(kind, title, text, btn, st) { const b = text.trim(); if (b.length < 10) { st.textContent = "اكتب وصفاً من 10 أحرف على الأقل."; return; } st.textContent = ""; btn.disabled = true; const old2 = btn.textContent; btn.textContent = "جارٍ الإرسال..."; const r = await nApi("/tickets", "POST", { kind: kind, title: title, body: b }); btn.disabled = false; btn.textContent = old2; if (r.ok) { if (cur === "support") done(); } else if (r.status === 429) st.textContent = "أرسلت رسائل كثيرة، انتظر 10 دقائق ثم حاول مرة أخرى."; else if (r.status === 0) st.textContent = "تعذر الوصول للخادم، قد يكون يستيقظ، حاول بعد لحظات."; else st.textContent = "تعذر الإرسال، حاول مرة أخرى."; } function done() { ct.textContent = ""; note(); const w = mkc("div", "fch-ok"); const b1 = mkc("button", "fch-go", "عرض تذاكري"); b1.type = "button"; b1.onclick = () => go("mine"); const b2 = mkc("button", "fch-go fch-sec", "رجوع"); b2.type = "button"; b2.onclick = () => go("support"); w.append((() => { const k = mkc("div", "fch-ck"); k.innerHTML = ico("circle-check"); return k; })(), el("div", "font-size:24px;font-weight:900;color:#ffc400", "تم الإرسال"), el("div", "font-size:14px;color:#ddd;margin:4px 0 12px", "وصلت رسالتك للدعم وسنرد عليك في تبويب تذاكري"), b1, b2); ct.appendChild(w); } function supportView() { note(); const wrap = mkc("div", "fch-two"); const sp = panel("lightbulb", "أرسل اقتراحك"); sp.appendChild(el("div", "font-size:12px;text-align:center;color:#ddd;margin-bottom:4px", "أفكارك تهمنا! شاركنا باقتراحك لتحسين اللعبة")); const sta = mkc("textarea", "fch-f fch-ta"); sta.maxLength = 500; sta.placeholder = "اكتب اقتراحك هنا..."; const sc = mkc("div", "fch-c", "0/500"); sta.oninput = () => { sc.textContent = sta.value.length + "/500"; }; const sty = sel(["ميزة جديدة", "تحسين الواجهة", "توازن اللعب", "أخرى"]); const spr = sel(["عادي", "مهم", "عاجل"]); const row = mkc("div", "fch-row"); const c1 = el("div", "flex:1;min-width:0"); c1.append(lbl("نوع الاقتراح"), sty); const c2 = el("div", "flex:1;min-width:0"); c2.append(lbl("الأولوية"), spr); row.append(c1, c2); const sst = mkc("div", "fch-st"); const sbn = mkc("button", "fch-go", "إرسال"); sbn.type = "button"; sbn.onclick = () => submit("suggestion", "اقتراح: " + sty.value + " (" + spr.value + ")", sta.value, sbn, sst); sp.append(sta, sc, row, sst, sbn); const tp = panel("headphones", "إنشاء تذكرة دعم"); const tty = sel(["مشكلة في اللعبة", "مشكلة في الحساب", "مشكلة في الاتصال", "مشكلة في المباريات", "أخرى"]); const tta = mkc("textarea", "fch-f fch-ta"); tta.maxLength = 500; tta.placeholder = "اكتب تفاصيل مشكلتك هنا..."; const tc = mkc("div", "fch-c", "0/500"); tta.oninput = () => { tc.textContent = tta.value.length + "/500"; }; const tst = mkc("div", "fch-st"); const tbn = mkc("button", "fch-go", "إرسال التذكرة"); tbn.type = "button"; tbn.onclick = () => submit("ticket", tty.value, tta.value, tbn, tst); tp.append(lbl("نوع المشكلة", true), tty, lbl("وصف المشكلة", true), tta, tc, tst, tbn); wrap.append(sp, tp); ct.appendChild(wrap); } async function notifView(my) { ct.appendChild(msg("جارٍ التحميل...")); const r = await nApi("/notifications"); if (my !== tok) return; ct.textContent = ""; const bd = sb.querySelector(".fch-bd"); if (!r.ok || !r.data) { ct.appendChild(msg("تعذر تحميل الإشعارات.", true)); ft.textContent = ""; return; } const list = r.data.items || []; if (!list.length) ct.appendChild(msg("لا توجد إشعارات حالياً.")); list.forEach((n) => { const c = mkc("div", "fch-nc" + (n.unread ? " un" : "")); const tx = el("div", "flex:1;min-width:0"); tx.append(mkc("div", "fch-nt", n.title), mkc("div", "fch-nb", n.body)); c.append((() => { const k = mkc("div", "fch-ni"); k.innerHTML = ico("megaphone"); return k; })(), tx, mkc("div", "fch-nd", fd(n.createdAt)), mkc("div", "fch-ng", "")); ct.appendChild(c); }); total("إجمالي الإشعارات", list.length); if (bd) bd.remove(); if (r.data.unread > 0) { nApi("/notifications/seen", "POST"); setBadge(0); } } async function mineView(my) { ct.appendChild(msg("جارٍ التحميل...")); const r = await nApi("/tickets/mine"); if (my !== tok) return; ct.textContent = ""; if (!r.ok || !r.data) { ct.appendChild(msg(r.status === 0 ? "تعذر الوصول للخادم، حاول بعد لحظات." : "تعذر تحميل التذاكر.", true)); ft.textContent = ""; return; } const list = r.data.items || []; if (!list.length) ct.appendChild(msg("لا توجد تذاكر بعد. أنشئ أول تذكرة من تبويب دعم واقتراحات.")); list.forEach((m) => { const closed = m.status === "closed"; const replied = !!m.adminReply; const sc2 = closed ? ["مغلقة", "c"] : (replied ? ["تم الرد", "r"] : ["مفتوحة", "o"]); const c = mkc("div", "fch-tk"); const h = mkc("div", "fch-th"); h.append(el("div", "font-weight:800;color:#ffc400", m.title), mkc("span", "fch-bg " + sc2[1], sc2[0])); c.append(h, el("div", "white-space:pre-wrap;word-break:break-word;font-size:13px", m.body)); if (replied) { const rp = mkc("div", "fch-rp"); rp.append(el("div", "font-weight:800;font-size:12px;color:#5dff9a;margin-bottom:2px", "رد الدعم"), el("div", "white-space:pre-wrap;word-break:break-word", m.adminReply)); c.appendChild(rp); } c.appendChild(mkc("div", "fch-dt", fd(m.createdAt))); ct.appendChild(c); }); total("إجمالي التذاكر", list.length); } function go(v) { cur = v; const my = ++tok; bt.forEach((p) => p[1].classList.toggle("on", p[0] === v)); ti.innerHTML = ico(TT[v][0]); tt.textContent = TT[v][1]; ct.textContent = ""; ct.scrollTop = 0; ft.textContent = ""; if (v === "notif") notifView(my); else if (v === "support") supportView(); else mineView(my); } ["notif", "support", "mine"].forEach((v) => { const b = mkc("button", "fch-it"); b.type = "button"; { const ic = mkc("span", "ic"); ic.innerHTML = ico(TT[v][0]); b.appendChild(ic); } b.appendChild(mkc("span", "", TT[v][1])); if (v === "notif" && un > 0) b.appendChild(mkc("span", "fch-bd", un > 99 ? "99+" : String(un))); b.onclick = () => go(v); sb.appendChild(b); bt.push([v, b]); }); mn.append(sb, ct); ov.append(hd, mn, ft); document.body.appendChild(ov); x.onclick = () => ov.remove(); go(start || "notif"); } nBtn.addEventListener("click", () => { if (!token) { openModal(ico("bell"), "الإشعارات", "سجّل الدخول أولاً."); return; } openHub("notif"); });
+  if (token) {
+    refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 120000);
+  }
+})();
+document.getElementById("settingsButton").addEventListener("click", () => {
+  openModal(ico("settings"), "الإعدادات", "إعدادات الصوت واللغة ستتوفر قريباً.");
+});
+
+/* ===== لوحة المتصدرين ===== */
+/* FC_LEADERBOARD_V3 */
+const FC_LB3 = {
+  title: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u062A\u0635\u062F\u0631\u064A\u0646",
+  season: "\u0627\u0644\u0645\u0648\u0633\u0645 \u0627\u0644\u0646\u0634\u0637",
+  tabPoints: "\u0627\u0644\u0646\u0642\u0627\u0637",
+  tabWins: "\u0627\u0644\u0627\u0646\u062A\u0635\u0627\u0631\u0627\u062A",
+  colRank: "\u0627\u0644\u062A\u0631\u062A\u064A\u0628",
+  colPlayer: "\u0627\u0644\u0644\u0627\u0639\u0628",
+  colScore: "\u0627\u0644\u0646\u0642\u0627\u0637",
+  win: "\u0641\u0648\u0632",
+  loss: "\u062E\u0633\u0627\u0631\u0629",
+  close: "\u0625\u063A\u0644\u0627\u0642",
+  empty: "\u0644\u0627 \u064A\u0648\u062C\u062F \u0644\u0627\u0639\u0628\u0648\u0646 \u0628\u0639\u062F",
+  error: "\u062A\u0639\u0630\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0644\u0648\u062D\u0629. \u062A\u0623\u0643\u062F \u0645\u0646 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644."
+};
+function fcLb3El(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined && text !== null) el.textContent = text;
+  return el;
+}
+function fcLb3Close() {
+  if (window.fcLbTimer) { clearInterval(window.fcLbTimer); window.fcLbTimer = null; }
+  const old = document.getElementById("fcLeaderboardOverlay");
+  if (old) old.remove();
+  document.removeEventListener("keydown", fcLb3Key);
+}
+function fcLb3Key(event) {
+  if (event.key === "Escape") fcLb3Close();
+}
+function fcLb3Sorted(players, mode) {
+  const list = players.slice();
+  if (mode === "wins") {
+    list.sort((a, b) =>
+      (Number(b.wins) - Number(a.wins)) ||
+      (Number(b.points) - Number(a.points)) ||
+      String(a.username).localeCompare(String(b.username))
+    );
+  }
+  return list;
+}
+function fcLb3Row(p, index) {
+  const row = fcLb3El("div", "fc-lb-row" + (index === 0 ? " fc-lb-first" : ""));
+  const pos = fcLb3El("div", "fc-lb-pos" + (index < 3 ? " fc-lb-pos-" + (index + 1) : ""), String(index + 1));
+  const player = fcLb3El("div", "fc-lb-player");
+  const img = document.createElement("img");
+  img.className = "fc-lb-avatar";
+  img.alt = "";
+  img.loading = "lazy";
+  const sort = p.rankLevel ? Number(p.rankLevel.sortOrder) : NaN;
+  if (Number.isInteger(sort) && sort >= 1 && sort <= 33) {
+    img.src = "images/" + sort + ".jpg";
+    img.onerror = function () { this.hidden = true; };
+  } else {
+    img.hidden = true;
+  }
+  const names = fcLb3El("div", "fc-lb-names");
+  const name = fcLb3El("div", "fc-lb-name", String(p.username));
+  name.dir = "ltr";
+  const rankName = fcLb3El("div", "fc-lb-sub", p.rankLevel && p.rankLevel.nameAr ? p.rankLevel.nameAr : "");
+  names.append(name, rankName);
+  player.append(img, names);
+  const score = fcLb3El("div", "fc-lb-score");
+  score.append(
+    fcLb3El("div", "fc-lb-points", Number(p.points).toLocaleString("en-US") + " RP"),
+    fcLb3El("div", "fc-lb-sub", FC_LB3.win + " " + p.wins + " - " + FC_LB3.loss + " " + p.losses)
+  );
+  row.append(pos, player, score);
+  return row;
+}
+function fcLb3Table(players, mode) {
+  const wrap = fcLb3El("div", "fc-lb-table");
+  const head = fcLb3El("div", "fc-lb-thead");
+  head.append(
+    fcLb3El("div", "", FC_LB3.colRank),
+    fcLb3El("div", "", FC_LB3.colPlayer),
+    fcLb3El("div", "fc-lb-end", FC_LB3.colScore)
+  );
+  wrap.appendChild(head);
+  fcLb3Sorted(players, mode).forEach((p, i) => wrap.appendChild(fcLb3Row(p, i)));
+  return wrap;
+}
+async function openLeaderboardModal() {
+  fcLb3Close();
+  const overlay = fcLb3El("div", "fc-lb-overlay");
+  overlay.id = "fcLeaderboardOverlay";
+  const panel = fcLb3El("div", "fc-lb-panel");
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", FC_LB3.title);
+  const head = fcLb3El("div", "fc-lb-head");
+  const titleBox = fcLb3El("div");
+  titleBox.append(
+    fcLb3El("div", "fc-lb-kicker", FC_LB3.season),
+    fcLb3El("h2", "fc-lb-title", FC_LB3.title)
+  );
+  const closeBtn = fcLb3El("button", "fc-lb-close", FC_LB3.close);
+  closeBtn.type = "button";
+  closeBtn.addEventListener("click", fcLb3Close);
+  head.append(titleBox, closeBtn);
+
+  const timerBox = fcLb3El("div", "fc-lb-timer");
+  const timerText = fcLb3El("div", "fc-lb-timer-text");
+  timerText.append(
+    fcLb3El("div", "fc-lb-timer-label", "سيتم تحديث لوحة المتصدرين خلال"),
+    fcLb3El("div", "fc-lb-timer-note", "الترتيب يبقى ثابتاً حتى موعد التحديث")
+  );
+  const clock = fcLb3El("div", "fc-lb-clock", "--:--:--");
+  timerBox.append(timerText, clock);
+
+  const tabs = fcLb3El("div", "fc-lb-tabs");
+  tabs.setAttribute("role", "tablist");
+  const tabPoints = fcLb3El("button", "fc-lb-tab", FC_LB3.tabPoints);
+  const tabWins = fcLb3El("button", "fc-lb-tab", FC_LB3.tabWins);
+  tabPoints.type = "button";
+  tabWins.type = "button";
+  tabPoints.setAttribute("role", "tab");
+  tabWins.setAttribute("role", "tab");
+  tabs.append(tabPoints, tabWins);
+  const body = fcLb3El("div", "fc-lb-body", "...");
+  panel.append(head, timerBox, tabs, body);
+  overlay.appendChild(panel);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) fcLb3Close();
+  });
+  document.body.appendChild(overlay);
+  document.addEventListener("keydown", fcLb3Key);
+  closeBtn.focus();
+
+  let players = [];
+  let mode = "points";
+  let nextAt = 0;
+  let offset = 0;
+  let loading = false;
+
+  function setMode(next) {
+    mode = next;
+    tabPoints.classList.toggle("is-active", mode === "points");
+    tabWins.classList.toggle("is-active", mode === "wins");
+    tabPoints.setAttribute("aria-selected", String(mode === "points"));
+    tabWins.setAttribute("aria-selected", String(mode === "wins"));
+    if (players.length === 0) return;
+    body.replaceChildren(fcLb3Table(players, mode));
+  }
+  tabPoints.addEventListener("click", () => setMode("points"));
+  tabWins.addEventListener("click", () => setMode("wins"));
+  setMode("points");
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function tick() {
+    if (!document.getElementById("fcLeaderboardOverlay")) {
+      if (window.fcLbTimer) { clearInterval(window.fcLbTimer); window.fcLbTimer = null; }
+      return;
+    }
+    if (!nextAt) return;
+    const left = nextAt - (Date.now() + offset);
+    if (left <= 0) {
+      clock.textContent = "00:00:00";
+      if (!loading) setTimeout(load, 1500);
+      return;
+    }
+    const s = Math.floor(left / 1000);
+    clock.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    try {
+      const base = String(API_BASE).replace(/\/+$/, "");
+      const res = await fetch(base + "/leaderboard/free-fire-ranked", {
+        headers: { Authorization: "Bearer " + token },
+        cache: "no-store"
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "leaderboard_failed");
+      players = Array.isArray(data.players) ? data.players : [];
+      const server = Number(data.serverNow);
+      const next = Date.parse(data.nextUpdateAt);
+      if (Number.isFinite(server) && Number.isFinite(next)) {
+        offset = server - Date.now();
+        nextAt = next;
+      }
+      if (players.length === 0) {
+        body.replaceChildren(fcLb3El("div", "fc-lb-empty", FC_LB3.empty));
+      } else {
+        body.replaceChildren(fcLb3Table(players, mode));
+      }
+    } catch (error) {
+      if (players.length === 0) body.replaceChildren(fcLb3El("div", "fc-lb-empty", FC_LB3.error));
+    } finally {
+      loading = false;
+      tick();
+    }
+  }
+
+  window.fcLbTimer = setInterval(tick, 1000);
+  await load();
+}
+
+/* ===== التنقل ===== */
+function moveNavIndicator() {
+  const active = document.querySelector(".nav-item.active");
+  const indicator = document.getElementById("navIndicator");
+  if (!active || !indicator) return;
+  indicator.style.width = active.offsetWidth + "px";
+  indicator.style.transform = "translateX(" + active.offsetLeft + "px)";
+}
+function showPage(page) {
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.toggle("active", item.dataset.page === page);
+  });
+  moveNavIndicator();
+  if (page === "profile") { window.location.href = "profile.html"; return; }
+  if (page === "chat") { window.location.href = "chat.html"; return; }
+  if (page === "ranking") {
+    openLeaderboardModal();
+    return;
+  }
+  if (page === "home") {
+    document.querySelector(".app").scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  const pages = {
+    chat: { icon: ico("message-circle"), title: "الدردشة", message: "غرف الدردشة والتواصل قيد التجهيز." },
+    profile: { icon: ico("swords"), title: "ملف اللاعب", message: "إحصائيات اللاعب وبياناته الشخصية." }
+  };
+  const item = pages[page];
+  if (item) openModal(item.icon, item.title, item.message);
+}
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+window.addEventListener("resize", moveNavIndicator);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveNavIndicator);
+moveNavIndicator();
+
+/* ===== تعبئة مسار المستويات (33 عقدة) ===== */
+document.querySelectorAll(".path").forEach(p => {
+  p.innerHTML = Array.from({ length: 33 }, (_, i) => `<i style="--n:${i}"></i>`).join("");
+});
+
+/* ===== ظهور العناصر والعدّادات ===== */
+function countUp(el) {
+  const to = Number(el.dataset.count);
+  if (reduceMotion) { el.textContent = to.toLocaleString("en-US"); return; }
+  const t0 = performance.now();
+  const dur = 1200;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(to * e).toLocaleString("en-US");
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("in");
+    if (entry.target.dataset.count) countUp(entry.target);
+    revealObserver.unobserve(entry.target);
+  });
+}, { root: document.querySelector(".app"), threshold: 0.12 });
+document.querySelectorAll(".reveal, [data-count]").forEach(el => revealObserver.observe(el));
+
+/* ===== تأثير الشرر عند النقر ===== */
+function burst(x, y, n = 14) {
+  if (reduceMotion) return;
+  const colors = ["#ff5a1f", "#ffb400", "#ff2d55", "#ff9a2e"];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.style.left = x + "px";
+    s.style.top = y + "px";
+    s.style.background = colors[i % colors.length];
+    s.style.color = colors[i % colors.length];
+    document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2;
+    const d = 40 + Math.random() * 90;
+    const dx = Math.cos(a) * d;
+    const dy = Math.sin(a) * d - 30;
+    s.animate([
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.2)`, opacity: 0 }
+    ], { duration: 600 + Math.random() * 350, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" })
+      .onfinish = () => s.remove();
+  }
+}
+document.addEventListener("pointerdown", (e) => {
+  const hit = e.target instanceof Element ? e.target.closest("button, .quick, .mode, .hero") : null;
+  if (hit) burst(e.clientX, e.clientY);
+}, { passive: true });
+
+/* ===== الفيزياء: الجزيئات ===== */
+(function emberField() {
+  const canvas = document.getElementById("embers");
+  if (!canvas || reduceMotion) return;
+  const ctx = canvas.getContext("2d");
+  const COLORS = ["255,90,31", "255,154,46", "255,180,0", "255,45,85"];
+  const pointer = { x: 0, y: 0, active: false };
+  let w = 0, h = 0, particles = [], loop = 0, last = 0, t = 0;
+  function make(anywhere) {
+    return {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : h + 12,
+      r: 1.2 + Math.random() * 3,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -(0.25 + Math.random() * 0.6),
+      ph: Math.random() * Math.PI * 2,
+      c: COLORS[Math.floor(Math.random() * COLORS.length)],
+      a: 0.25 + Math.random() * 0.45,
+      m: 0.6 + Math.random() * 1.4
+    };
+  }
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(70, Math.floor((w * h) / 15000));
+    particles = [];
+    for (let i = 0; i < count; i++) particles.push(make(true));
+  }
+  function frame(now) {
+    if (document.hidden) { loop = 0; return; }
+    const dt = Math.min(40, now - last) / 16.67;
+    last = now;
+    t += 0.016 * dt;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.vy -= 0.004 * dt / p.m;
+      p.vx += Math.sin(t * 0.9 + p.ph) * 0.006 * dt;
+      if (pointer.active) {
+        const dx = p.x - pointer.x, dy = p.y - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 24000) {
+          const d = Math.sqrt(d2) || 1;
+          const f = ((24000 - d2) / 24000) * 0.9 / p.m;
+          p.vx += (dx / d) * f * dt;
+          p.vy += (dy / d) * f * dt;
+        }
+      }
+      const drag = Math.pow(0.985, dt);
+      p.vx *= drag;
+      p.vy *= drag;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < -12) p.x = w + 12;
+      else if (p.x > w + 12) p.x = -12;
+      if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+      g.addColorStop(0, "rgba(" + p.c + "," + p.a + ")");
+      g.addColorStop(1, "rgba(" + p.c + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    loop = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (!loop) {
+      last = performance.now();
+      loop = requestAnimationFrame(frame);
+    }
+  }
+  window.addEventListener("resize", resize);
+  document.addEventListener("pointermove", (e) => {
+    const p = localPoint(e);
+    pointer.x = p.x;
+    pointer.y = p.y;
+    pointer.active = true;
+  }, { passive: true });
+  document.addEventListener("pointerout", (e) => {
+    if (!e.relatedTarget) pointer.active = false;
+  });
+  document.addEventListener("visibilitychange", start);
+  resize();
+  start();
+})();
+
+/* ===== توهّج يتبع المؤشر ===== */
+(function cursorGlow() {
+  const g = document.getElementById("cursorGlow");
+  if (!g || reduceMotion) return;
+  let tx = 0, ty = 0, x = 0, y = 0;
+  document.addEventListener("pointermove", (e) => {
+    const p = localPoint(e);
+    tx = p.x;
+    ty = p.y;
+    g.style.opacity = "1";
+  }, { passive: true });
+  function tick() {
+    x += (tx - x) * 0.15;
+    y += (ty - y) * 0.15;
+    g.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ===== ميل البطل (3D) مع تفاعل الصور ===== */
+(function heroTilt() {
+  const card = document.querySelector(".hero");
+  if (!card || reduceMotion) return;
+  const inner = card.querySelector(".hero-inner");
+  let tx = 0, ty = 0, x = 0, y = 0, vx = 0, vy = 0, raf = 0;
+  function tick() {
+    const k = 0.12, d = 0.78;
+    vx = (vx + (tx - x) * k) * d;
+    vy = (vy + (ty - y) * k) * d;
+    x += vx;
+    y += vy;
+    inner.style.setProperty("--rx", x.toFixed(2) + "deg");
+    inner.style.setProperty("--ry", y.toFixed(2) + "deg");
+    const settled = Math.abs(vx) < 0.01 && Math.abs(vy) < 0.01 &&
+      Math.abs(tx - x) < 0.01 && Math.abs(ty - y) < 0.01;
+    raf = settled ? 0 : requestAnimationFrame(tick);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    ty = px * 14;
+    tx = -py * 12;
+    card.style.setProperty("--px", px.toFixed(3));
+    card.style.setProperty("--py", py.toFixed(3));
+    kick();
+  });
+  card.addEventListener("pointerleave", () => {
+    tx = 0;
+    ty = 0;
+    card.style.setProperty("--px", "0");
+    card.style.setProperty("--py", "0");
+    kick();
+  });
+})();
+
+/* ===== ميل البطاقات (.tilt) ===== */
+if (!reduceMotion) {
+  document.querySelectorAll(".tilt").forEach(el => {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty("--ty", (px * 8).toFixed(2) + "deg");
+      el.style.setProperty("--tx", (-py * 8).toFixed(2) + "deg");
+    });
+    el.addEventListener("pointerleave", () => {
+      el.style.setProperty("--tx", "0deg");
+      el.style.setProperty("--ty", "0deg");
+    });
+  });
+}
+
+/* ===== الأزرار المغناطيسية ===== */
+document.querySelectorAll(".magnetic").forEach(el => {
+  el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    el.style.transform = "translate(" + (dx * 0.18).toFixed(1) + "px," + (dy * 0.25).toFixed(1) + "px)";
+  });
+  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+});
+
+/* ===== موجة النقر ===== */
+document.addEventListener("pointerdown", (e) => {
+  const host = e.target instanceof Element ? e.target.closest(".ripple-host") : null;
+  if (!host) return;
+  const r = host.getBoundingClientRect();
+  const span = document.createElement("span");
+  const size = Math.max(r.width, r.height) * 2.2;
+  span.className = "ripple";
+  span.style.width = size + "px";
+  span.style.height = size + "px";
+  span.style.left = (e.clientX - r.left - size / 2) + "px";
+  span.style.top = (e.clientY - r.top - size / 2) + "px";
+  host.appendChild(span);
+  span.addEventListener("animationend", () => span.remove());
+}, { passive: true });
+
+/* FC_ROOM_MATCH_UI_V1 */
+(function installFireclashRoomMatchUI() {
+  if (window.__FC_ROOM_MATCH_UI_V1__) return;
+  window.__FC_ROOM_MATCH_UI_V1__ = true;
+  const base = String(API_BASE).replace(/\/+$/, '');
+  const accessToken = token;
+  const style = document.createElement('style');
+  style.textContent = `#fcRoomMatchRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background:
+    radial-gradient(ellipse at 90% 5%, rgba(255, 154, 46, .22), transparent 40%),
+    radial-gradient(ellipse at 5% 95%, rgba(2, 136, 209, .12), transparent 40%),
+    rgba(255, 247, 240, .84);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  direction: rtl;
+  color: #1d1426;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+#fcRoomMatchRoot *,
+#fcRoomMatchRoot *::before,
+#fcRoomMatchRoot *::after { box-sizing: border-box; }
+#fcRoomMatchRoot .fc-rm-card {
+  position: relative;
+  isolation: isolate;
+  width: min(720px, 100%);
+  max-height: 92vh;
+  max-height: min(92dvh, 850px);
+  overflow: auto;
+  padding: clamp(18px, 4vw, 34px);
+  border: 1px solid #f3e1d7;
+  border-radius: 26px;
+  background: #ffffff;
+  box-shadow: 0 28px 70px rgba(255, 90, 31, .18);
+  animation: fcRoomEnter .32s ease-out both;
+}
+#fcRoomMatchRoot .fc-rm-card::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 9%;
+  left: 9%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #ff5a1f, #ffb400, transparent);
+}
+#fcRoomMatchRoot .fc-rm-card > * { position: relative; z-index: 1; }
+#fcRoomMatchRoot .fc-rm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #f3e1d7;
+}
+#fcRoomMatchRoot .fc-rm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#fcRoomMatchRoot button.fc-rm-danger {
+  border-color: #ffc4c4;
+  background: #fff3f3;
+  color: #c62828;
+}
+#fcRoomMatchRoot button.fc-rm-danger:hover {
+  border-color: #ff8a8a;
+  background: #ffe6e6;
+}
+#fcRoomMatchRoot .fc-rm-head span {
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 900;
+}
+#fcRoomMatchRoot button {
+  min-height: 44px;
+  border: 1px solid #f1d4c4;
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: #1d1426;
+  background: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+#fcRoomMatchRoot button:hover {
+  transform: translateY(-2px);
+  border-color: #ff8a2e;
+  background: #fff6f0;
+}
+#fcRoomMatchRoot button:focus-visible {
+  outline: 3px solid rgba(255, 154, 46, .6);
+  outline-offset: 3px;
+}
+#fcRoomMatchRoot button:disabled { opacity: .55; cursor: default; transform: none; }
+#fcRoomMatchRoot .fc-rm-meta {
+  margin: 18px 0 14px;
+  padding: 12px 15px;
+  border: 1px solid #f6dccd;
+  border-radius: 15px;
+  background: #fff8f3;
+}
+#fcRoomMatchRoot .fc-rm-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#fcRoomMatchRoot [data-room-code] { font-size: 16px; font-weight: 900; color: #1d1426; }
+#fcRoomMatchRoot button.fc-rm-primary {
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(110deg, #ff4a14, #ff8a2e);
+  box-shadow: 0 8px 20px rgba(255, 74, 20, .25);
+}
+#fcRoomMatchRoot button.fc-rm-primary:hover {
+  background: linear-gradient(110deg, #ff5f25, #ffa045);
+  box-shadow: 0 10px 24px rgba(255, 74, 20, .34);
+}
+#fcRoomMatchRoot .fc-rm-score,
+#fcRoomMatchRoot .fc-rm-progress {
+  margin: 12px 0;
+  text-align: center;
+  font-weight: 800;
+}
+#fcRoomMatchRoot .fc-rm-score {
+  color: #1d1426;
+  font-size: 16px;
+}
+#fcRoomMatchRoot .fc-rm-progress {
+  color: #d4502b;
+  font-size: 14px;
+}
+#fcRoomMatchRoot .fc-rm-status {
+  margin: 15px 0;
+  padding: 12px 14px;
+  border: 1px solid #ffd3bd;
+  border-radius: 13px;
+  background: #fff4ec;
+  color: #a64b2a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+#fcRoomMatchRoot .fc-rm-question {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #f6dccd;
+  border-radius: 17px;
+  background: #fff8f3;
+  color: #1d1426;
+  font-size: clamp(18px, 3vw, 22px);
+  line-height: 1.8;
+}
+#fcRoomMatchRoot .fc-rm-question:empty,
+#fcRoomMatchRoot .fc-rm-options:empty { display: none; }
+#fcRoomMatchRoot .fc-rm-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+#fcRoomMatchRoot .fc-rm-options button {
+  min-height: 58px;
+  padding: 14px 16px;
+  border-color: #f1d4c4;
+  background: #ffffff;
+  text-align: right;
+  line-height: 1.55;
+}
+#fcRoomMatchRoot .fc-rm-options button:hover {
+  border-color: #ff8a2e;
+  background: #fff1e8;
+  box-shadow: 0 8px 20px rgba(255, 90, 31, .12);
+}
+#fcRoomMatchRoot .fc-rm-feedback {
+  min-height: 28px;
+  margin-top: 14px;
+  color: #b5502f;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+}
+@keyframes fcRoomEnter {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 560px) {
+  #fcRoomMatchRoot { align-items: flex-start; overflow: auto; padding: 10px; }
+  #fcRoomMatchRoot .fc-rm-card {
+    width: 100%;
+    max-height: none;
+    margin: auto 0;
+    padding: 17px;
+    border-radius: 21px;
+  }
+  #fcRoomMatchRoot .fc-rm-options { grid-template-columns: 1fr; gap: 9px; }
+  #fcRoomMatchRoot .fc-rm-options button { min-height: 52px; }
+  #fcRoomMatchRoot .fc-rm-question { padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fcRoomMatchRoot *,
+  #fcRoomMatchRoot *::before,
+  #fcRoomMatchRoot *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}`;
+  document.head.appendChild(style);
+  const root = document.createElement('div');
+  root.id = 'fcRoomMatchRoot';
+  root.innerHTML = `
+    <section class="fc-rm-card" role="dialog" aria-modal="true" aria-label="مباراة FIRECLASH">
+      <div class="fc-rm-head">
+        <span><i data-ico="swords"></i> FIRECLASH — غرفة 1 ضد 1</span>
+        <div class="fc-rm-actions">
+          <button type="button" data-leave class="fc-rm-danger">خروج من الغرفة</button>
+          <button type="button" data-hide>إخفاء</button>
+        </div>
+      </div>
+      <div class="fc-rm-meta">
+        <div class="fc-rm-code-row">
+          <strong data-room-code></strong>
+          <button type="button" class="fc-rm-primary" data-copy>نسخ الرمز</button>
+        </div>
+      </div>
+      <div class="fc-rm-score" data-score></div>
+      <div class="fc-rm-progress" data-progress></div>
+      <div class="fc-rm-status" data-status>جاري الاتصال...</div>
+      <h2 class="fc-rm-question" data-question></h2>
+      <div class="fc-rm-options" data-options></div>
+      <div class="fc-rm-feedback" data-feedback></div>
+    </section>
+  `;
+  document.body.appendChild(root);
+  const roomCodeLabel = root.querySelector('[data-room-code]');
+  const scoreLabel = root.querySelector('[data-score]');
+  const progressLabel = root.querySelector('[data-progress]');
+  const statusLabel = root.querySelector('[data-status]');
+  const questionLabel = root.querySelector('[data-question]');
+  const optionsBox = root.querySelector('[data-options]');
+  const feedbackLabel = root.querySelector('[data-feedback]');
+  let roomCode = '';
+  let role = '';
+  let matchReady = false;
+  let matchCompleted = false;
+  let answerSubmitting = false;
+  let lastQuestionState = '';
+  async function api(path, method = 'GET', payload) {
+    const headers = {};
+    if (payload !== undefined) headers['Content-Type'] = 'application/json';
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const response = await fetch(`${base}${path}`, {
+      method,
+      headers,
+      ...(payload === undefined ? {} : { body: JSON.stringify(payload) })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.message || data.error || `HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+  function roomPath() {
+    return `/api/custom-rooms/${encodeURIComponent(roomCode)}`;
+  }
+  function showRoom(code, playerRole) {
+    roomCode = String(code).trim().toUpperCase();
+    role = playerRole;
+    matchReady = playerRole === 'guest';
+    matchCompleted = false;
+    lastQuestionState = '';
+    roomCodeLabel.textContent = `رمز الغرفة: ${roomCode}`;
+    root.style.display = 'flex';
+    sessionStorage.setItem('fc1v1_room_code', roomCode);
+    sessionStorage.setItem('fc1v1_room_role', role);
+    statusLabel.textContent = role === 'host'
+      ? 'تم إنشاء الغرفة. بانتظار انضمام اللاعب الآخر...'
+      : 'تم الانضمام. جاري تحميل المباراة...';
+    optionsBox.innerHTML = '';
+    questionLabel.textContent = '';
+    feedbackLabel.textContent = '';
+    pollMatch();
+  }
+  function errorText(error) {
+    const message = String(error && error.message ? error.message : '');
+    if (message === 'NO_ACTIVE_FREE_FIRE_SEASON') return 'لا يوجد موسم Free Fire نشط.';
+    if (message === 'Room match not found') return 'بانتظار بدء المباراة...';
+    if (message === 'You already answered this question') return 'تم تسجيل إجابتك بالفعل.';
+    return message || 'تعذر الاتصال بالخادم.';
+  }
+  function updateScore(match) {
+    const scores = match.scores || {};
+    const myScore = Number(role === 'host' ? scores.host : scores.guest) || 0;
+    const opponentScore = Number(role === 'host' ? scores.guest : scores.host) || 0;
+    scoreLabel.textContent = `نتيجتك: ${myScore} — نتيجة خصمك: ${opponentScore}`;
+    return { myScore, opponentScore };
+  }
+  function submitAnswer(optionKey, position) {
+    if (answerSubmitting) return;
+    answerSubmitting = true;
+    optionsBox.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    statusLabel.textContent = 'تم إرسال إجابتك...';
+    api(`${roomPath()}/answer`, 'POST', { selected_option_key: optionKey })
+      .then(result => {
+        feedbackLabel.innerHTML = result.isCorrect ? ico('circle-check') + ' إجابتك صحيحة' : ico('circle-x') + ' إجابتك غير صحيحة';
+        statusLabel.textContent = 'تم تسجيل إجابتك. جاري انتظار اللاعب الآخر...';
+      })
+      .catch(error => {
+        statusLabel.textContent = errorText(error);
+        optionsBox.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      })
+      .finally(() => {
+        answerSubmitting = false;
+      });
+  }
+  function renderMatch(match) {
+    const scores = updateScore(match);
+    if (match.status === 'cancelled') {
+      matchCompleted = true;
+      sessionStorage.removeItem('fc1v1_room_code');
+      sessionStorage.removeItem('fc1v1_room_role');
+      progressLabel.textContent = 'انتهت المباراة';
+      questionLabel.textContent = 'تم إنهاء الغرفة';
+      optionsBox.innerHTML = '';
+      statusLabel.textContent = 'غادر أحد اللاعبين، وتم إنهاء المباراة.';
+      feedbackLabel.textContent = '';
+      return;
+    }
+    if (match.status === 'completed') {
+      matchCompleted = true;
+      sessionStorage.removeItem('fc1v1_room_code');
+      sessionStorage.removeItem('fc1v1_room_role');
+      progressLabel.textContent = 'انتهت المباراة — 30 سؤالًا';
+      questionLabel.innerHTML = ico('flag') + ' انتهت المباراة';
+      optionsBox.innerHTML = '';
+      if (scores.myScore > scores.opponentScore) statusLabel.innerHTML = ico('party-popper') + ' فزت بالمباراة!';
+      else if (scores.myScore < scores.opponentScore) statusLabel.textContent = 'انتهت المباراة. فاز خصمك.';
+      else statusLabel.textContent = 'انتهت المباراة بالتعادل.';
+      feedbackLabel.textContent = `${scores.myScore} — ${scores.opponentScore}`;
+      return;
+    }
+    const question = match.question;
+    if (!question) {
+      statusLabel.textContent = 'جاري تحميل السؤال...';
+      return;
+    }
+    progressLabel.textContent = `السؤال ${question.position} من ${match.totalQuestions}`;
+    questionLabel.textContent = question.textAr || question.textFr || '';
+    const stateKey = `${question.position}|${question.answeredByMe}|${question.opponentAnswered}`;
+    if (stateKey !== lastQuestionState) {
+      lastQuestionState = stateKey;
+      optionsBox.innerHTML = '';
+      if (!question.answeredByMe) {
+        for (const key of ['A', 'B', 'C', 'D']) {
+          const option = question.options && question.options[key];
+          const text = option && typeof option === 'object'
+            ? (option.ar || option.fr || '')
+            : (option || '');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = `${key} — ${text}`;
+          button.addEventListener('click', () => submitAnswer(key, question.position));
+          optionsBox.appendChild(button);
+        }
+      }
+    }
+    if (question.answeredByMe) {
+      statusLabel.textContent = question.opponentAnswered
+        ? 'تمت إجابة السؤال من اللاعبين.'
+        : 'تم تسجيل إجابتك. بانتظار اللاعب الآخر...';
+      if (question.answerCorrect === true) feedbackLabel.innerHTML = ico('circle-check') + ' إجابتك صحيحة';
+      else if (question.answerCorrect === false) feedbackLabel.innerHTML = ico('circle-x') + ' إجابتك غير صحيحة';
+      else feedbackLabel.textContent = 'إجابتك مسجلة.';
+    } else {
+      statusLabel.textContent = question.opponentAnswered
+        ? 'خصمك أجاب. اختر إجابتك الآن.'
+        : 'اختر إجابتك.';
+      feedbackLabel.textContent = '';
+    }
+  }
+  async function pollMatch() {
+    if (!roomCode || matchCompleted) return;
+    try {
+      if (role === 'host' && !matchReady) {
+        const roomData = await api(roomPath());
+        if (roomData.room.status !== 'playing') {
+          statusLabel.textContent = 'الغرفة جاهزة. بانتظار انضمام اللاعب الآخر...';
+          return;
+        }
+        matchReady = true;
+      }
+      const data = await api(`${roomPath()}/match`);
+      renderMatch(data.match);
+    } catch (error) {
+      statusLabel.textContent = errorText(error);
+    } finally {
+      if (roomCode && !matchCompleted) window.setTimeout(pollMatch, 1300);
+    }
+  }
+  root.querySelector('[data-leave]').addEventListener('click', async () => {
+    if (!roomCode) {
+      root.style.display = 'none';
+      return;
+    }
+    const confirmed = window.confirm(
+      'الخروج سينهي الغرفة والمباراة للطرفين. هل تريد المتابعة؟'
+    );
+    if (!confirmed) return;
+    try {
+      await api(`${roomPath()}/leave`, 'POST');
+      matchCompleted = true;
+      sessionStorage.removeItem('fc1v1_room_code');
+      sessionStorage.removeItem('fc1v1_room_role');
+      roomCode = '';
+      role = '';
+      root.style.display = 'none';
+    } catch (error) {
+      window.alert(`تعذر الخروج من الغرفة: ${errorText(error)}`);
+    }
+  });
+  root.querySelector('[data-hide]').addEventListener('click', () => {
+    root.style.display = 'none';
+  });
+  root.querySelector('[data-copy]').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(roomCode);
+      feedbackLabel.textContent = 'تم نسخ رمز الغرفة.';
+    } catch {
+      window.prompt('انسخ رمز الغرفة:', roomCode);
+    }
+  });
+  async function createRoom() {
+    try {
+      const data = await api('/api/custom-rooms/create', 'POST');
+      showRoom(data.room.room_code, 'host');
+    } catch (error) {
+      window.alert(`تعذر إنشاء الغرفة: ${errorText(error)}`);
+    }
+  }
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element
+      ? event.target.closest('#createRoomBtn')
+      : null;
+    if (!target) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    createRoom();
+  }, true);
+  window.submitJoinRoom = async function() {
+    const input = document.getElementById('joinRoomCodeInput');
+    const code = input ? input.value.trim().toUpperCase() : '';
+    if (!code) {
+      window.alert('يرجى إدخال رمز الغرفة');
+      return;
+    }
+    try {
+      await api('/api/custom-rooms/join', 'POST', { room_code: code });
+      try { if (typeof closeModal === 'function') closeModal(); } catch {}
+      showRoom(code, 'guest');
+    } catch (error) {
+      window.alert(`تعذر الانضمام: ${errorText(error)}`);
+    }
+  };
+  const savedCode = sessionStorage.getItem('fc1v1_room_code');
+  const savedRole = sessionStorage.getItem('fc1v1_room_role');
+  if (savedCode && (savedRole === 'host' || savedRole === 'guest')) {
+    showRoom(savedCode, savedRole);
+  }
+})();
+</script>
+<script src="fc-settings.js"></script>
+<script src="fc-version.js"></script>
+</body>
+</html>
