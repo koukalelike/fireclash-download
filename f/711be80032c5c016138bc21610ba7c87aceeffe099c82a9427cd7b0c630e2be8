@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIRE CLASH | الدردشة</title>
+<style>
+:root{--o1:#ff9a3c;--o2:#ff6a00;--ink:#4a2305;--muted:#9a6a40;--line:rgba(255,106,0,.2)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 8%,#ffe2b8 0,transparent 42%),radial-gradient(circle at 90% 90%,#ffc27a 0,transparent 40%),linear-gradient(160deg,#ffb566,#ff8a2b 60%,#ffa14a);display:flex;justify-content:center;overflow:hidden}
+.app{width:100%;max-width:760px;height:100vh;display:flex;flex-direction:column;padding:14px;gap:10px}
+header{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(255,106,0,.25);animation:drop .6s cubic-bezier(.2,.9,.3,1.2) both}
+.home{text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--o1),var(--o2));padding:8px 14px;border-radius:12px;font-weight:700;white-space:nowrap;transition:transform .15s}
+.home:hover{transform:translateY(-2px)}
+h1{margin:0;font-size:18px;letter-spacing:2px;flex:1;text-align:center;color:var(--o2)}
+#status{font-size:12px;padding:6px 10px;border-radius:999px;background:#fff1e0;color:var(--muted);white-space:nowrap}
+#status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0a040;margin-inline-end:6px;vertical-align:middle}
+#status[data-ok="1"]{background:#e6fbe9;color:#1e7a36}
+#status[data-ok="1"]::before{background:#2ecc71;animation:pulse 1.6s infinite}
+.tabs{display:flex;gap:8px;background:rgba(255,255,255,.6);padding:6px;border-radius:14px}
+.tab{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s}
+.tab.on{background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff;box-shadow:0 6px 16px rgba(255,106,0,.35)}
+#bar{display:none;gap:8px}
+#bar.show{display:flex}
+#peer,#text{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+#peer:focus,#text:focus{border-color:var(--o2);box-shadow:0 0 0 4px rgba(255,106,0,.15)}
+#openDm,#send{border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(255,106,0,.35);transition:transform .15s}
+#openDm:hover,#send:hover{transform:translateY(-2px)}
+#send:disabled,#text:disabled{opacity:.5;cursor:not-allowed}
+#list{flex:1;overflow-y:auto;background:rgba(255,255,255,.7);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 2px 12px rgba(255,106,0,.1)}
+.msg{max-width:80%;align-self:flex-start;background:#fff;border-radius:16px 16px 16px 4px;padding:9px 12px;box-shadow:0 4px 12px rgba(255,106,0,.12);animation:msgIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.msg.mine{align-self:flex-end;background:linear-gradient(135deg,#ffb35c,#ff7a1a);color:#fff;border-radius:16px 16px 4px 16px}
+.mh{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:4px}
+.mn{font-weight:700;color:var(--o2)}
+.msg.mine .mn{color:#fff}
+time{color:var(--muted);font-size:11px;margin-inline-start:auto}
+.msg.mine time{color:#fff3e4}
+.badge{height:18px;width:auto}
+.quote{border-inline-start:3px solid var(--o2);background:rgba(255,106,0,.08);padding:4px 8px;border-radius:8px;font-size:12px;margin-bottom:6px;display:flex;flex-direction:column;gap:2px}
+.msg.mine .quote{background:rgba(255,255,255,.22);border-color:#fff}
+.body{font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.gone .body{color:var(--muted);font-style:italic}
+.msg.mine.gone .body{color:#fff3e4}
+.acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.act{border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:#fff1e0;color:var(--o2);transition:transform .15s}
+.act:hover{transform:scale(1.08)}
+.act:active{transform:scale(.92)}
+.act.on{background:#ff6a00;color:#fff}
+.msg.mine .act{background:rgba(255,255,255,.25);color:#fff}
+.msg.mine .act.on{background:#fff;color:var(--o2)}
+.act.del{color:#c0392b}
+.msg.mine .act.del{color:#fff}
+.sys{align-self:center;font-size:12px;color:var(--muted);background:rgba(255,255,255,.8);padding:4px 12px;border-radius:999px;animation:msgIn .3s both}
+.replybar{display:none;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 12px;border-inline-start:4px solid var(--o2);box-shadow:0 4px 12px rgba(255,106,0,.12)}
+.replybar.show{display:flex}
+#replyText{flex:1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cancelReply{border:0;background:#fff1e0;color:var(--o2);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit;font-weight:700}
+form{display:flex;gap:8px}
+@keyframes drop{from{opacity:0;transform:translateY(-20px)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="fc-red-chat">body{color:#fff;background:radial-gradient(circle at 8% 6%,rgba(225,6,0,.28) 0,transparent 40%),radial-gradient(circle at 92% 94%,rgba(225,6,0,.22) 0,transparent 40%),#050505}header{background:#0b0b0d;border:2px solid #e10600;box-shadow:0 0 0 1px rgba(225,6,0,.35),0 0 22px rgba(225,6,0,.5)}.home{color:#000;background:linear-gradient(110deg,#ffd400,#ffb800);box-shadow:0 0 12px rgba(255,212,0,.35)}h1{color:#fff}#status{background:#161012;color:#d9c9a8;border:1px solid rgba(225,6,0,.5)}#status[data-ok="1"]{background:#06200c;color:#4ade80;border-color:#1e7a36}.tabs{background:#0b0b0d;border:1px solid rgba(225,6,0,.5)}.tab{color:#d9c9a8;background:#161012;border:1px solid rgba(225,6,0,.55)}.tab.on{color:#000;background:linear-gradient(110deg,#ffd400,#ffb800);border-color:#ffd400;box-shadow:0 0 14px rgba(255,212,0,.35)}#peer,#text{background:#000;color:#fff;border:2px solid rgba(225,6,0,.7)}#peer::placeholder,#text::placeholder{color:#8a7a62}#peer:focus,#text:focus{border-color:#ffd400;box-shadow:0 0 0 3px rgba(255,212,0,.2),0 0 12px rgba(255,212,0,.3)}#openDm,#send{color:#fff;background:linear-gradient(110deg,#8a0000,#e10600);box-shadow:0 0 14px rgba(225,6,0,.55)}#list{background:#0b0b0d;border:2px solid rgba(225,6,0,.6);box-shadow:inset 0 0 24px rgba(225,6,0,.12),0 0 16px rgba(225,6,0,.3)}.msg{background:#131012;color:#fff;border:1px solid rgba(225,6,0,.4);box-shadow:none}.msg.mine{background:linear-gradient(135deg,#5a0000,#b30000 60%,#e10600);border-color:#e10600;color:#fff}.mn{color:#ffd400}.msg.mine .mn{color:#ffd400}time{color:#b8a58a}.msg.mine time{color:#ffd9d6}.quote{background:rgba(255,212,0,.08);border-inline-start:3px solid #ffd400}.msg.mine .quote{background:rgba(0,0,0,.3);border-color:#ffd400}.gone .body{color:#8a7a62}.msg.mine.gone .body{color:#ffd9d6}.act{background:#000;color:#ffd400;border:1px solid rgba(225,6,0,.5)}.act.on{background:#e10600;color:#fff;border-color:#e10600}.msg.mine .act{background:rgba(0,0,0,.35);color:#ffd400;border-color:rgba(255,255,255,.3)}.msg.mine .act.on{background:#fff;color:#e10600;border-color:#fff}.act.del{color:#ff6b61}.msg.mine .act.del{color:#ffb3ad}.sys{background:#161012;color:#b8a58a;border:1px solid rgba(225,6,0,.35)}.replybar{background:#0b0b0d;border-inline-start:4px solid #ffd400;box-shadow:0 0 10px rgba(225,6,0,.3)}#replyText{color:#d9c9a8}#cancelReply{background:#000;color:#ffd400;border:1px solid rgba(225,6,0,.5)}</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="home" href="home.html">→ الرئيسية</a>
+    <h1>الدردشة</h1>
+    <span id="status">جارٍ التحميل…</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="global" type="button">الغرفة العامة</button>
+    <button class="tab" data-tab="direct" type="button">رسائل خاصة</button>
+  </div>
+
+  <div id="bar">
+    <input id="peer" placeholder="اسم اللاعب" autocomplete="off">
+    <button id="openDm" type="button">فتح</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div id="replyBar" class="replybar">
+    <span id="replyText"></span>
+    <button id="cancelReply" type="button">إلغاء</button>
+  </div>
+
+  <form id="form" autocomplete="off">
+    <input id="text" maxlength="500" placeholder="اكتب رسالتك…">
+    <button id="send" type="submit">إرسال</button>
+  </form>
+</div>
+
+<script>
+const API = 'https://a-l-titize-challenge.ethiodeploy.app';
+const WS = 'wss://a-l-titize-challenge.ethiodeploy.app/chat/ws';
+const token = localStorage.getItem('fireclash_access_token');
+const $ = id => document.getElementById(id);
+const els = {
+  status: $('status'), list: $('list'), form: $('form'), text: $('text'), send: $('send'),
+  peer: $('peer'), openDm: $('openDm'), bar: $('bar'),
+  replyBar: $('replyBar'), replyText: $('replyText'), cancelReply: $('cancelReply')
+};
+let scope = 'global', peer = '', replyTo = null, ws = null, retryTimer = null;
+const byId = new Map();
+const ERR = {
+  invalid_body: 'الرسالة فارغة أو أطول من 500 حرف',
+  rate_limited: 'أرسلت بسرعة كبيرة، انتظر قليلاً',
+  invalid_peer: 'اسم المستخدم غير صالح',
+  peer_not_found: 'لا يوجد لاعب بهذا الاسم',
+  invalid_reply: 'الرسالة المردود عليها غير صالحة',
+  not_allowed: 'غير مسموح بهذا الإجراء',
+  not_found: 'الرسالة غير موجودة',
+  chat_unavailable: 'الدردشة غير متاحة الآن',
+  server_error: 'خطأ في الخادم',
+  bad_json: 'تعذّر إرسال الطلب'
+};
+
+function setStatus(text, ok) {
+  els.status.textContent = text;
+  els.status.dataset.ok = ok ? '1' : '0';
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+}
+function nearBottom() {
+  return els.list.scrollHeight - els.list.scrollTop - els.list.clientHeight < 120;
+}
+function scrollDown(force) {
+  if (force || nearBottom()) els.list.scrollTop = els.list.scrollHeight;
+}
+function sys(text) {
+  const d = document.createElement('div');
+  d.className = 'sys';
+  d.textContent = text;
+  els.list.appendChild(d);
+  scrollDown(true);
+}
+function sendWs(obj) {
+  if (!ws || ws.readyState !== 1) { sys('غير متصل بالخادم'); return false; }
+  ws.send(JSON.stringify(obj));
+  return true;
+}
+
+function build(m) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg' + (m.mine ? ' mine' : '') + (m.deleted ? ' gone' : '');
+  wrap.dataset.id = String(m.id);
+
+  const head = document.createElement('div');
+  head.className = 'mh';
+  const name = document.createElement('span');
+  name.className = 'mn';
+  name.textContent = m.sender?.username || '?';
+  head.appendChild(name);
+  if (m.sender?.isOfficialOwner) {
+    const b = document.createElement('img');
+    b.src = 'images/FIRECLASH_OFFICIAL_OWNER_BADGE.png';
+    b.alt = 'شارة صانع المحتوى الرسمي';
+    b.className = 'badge';
+    head.appendChild(b);
+  }
+  if (m.sender?.titizeBadge) { const tb = document.createElement('img'); tb.src = 'images/logo_sans_fond.png'; tb.alt = 'AL_TITIZE'; tb.className = 'badge'; head.appendChild(tb); } const t = document.createElement('time');
+  t.textContent = fmtTime(m.createdAt);
+  head.appendChild(t);
+  wrap.appendChild(head);
+
+  if (m.replyTo) {
+    const q = document.createElement('div');
+    q.className = 'quote';
+    const qn = document.createElement('b');
+    qn.textContent = m.replyTo.username || '';
+    const qt = document.createElement('span');
+    qt.textContent = m.replyTo.deleted ? 'تم حذف الرسالة' : (m.replyTo.body || '');
+    q.append(qn, qt);
+    wrap.appendChild(q);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'body';
+  body.textContent = m.deleted ? 'تم حذف الرسالة' : (m.body || '');
+  wrap.appendChild(body);
+
+  if (!m.deleted) {
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const like = document.createElement('button');
+    like.type = 'button';
+    like.className = 'act like' + (m.liked ? ' on' : '');
+    like.dataset.act = 'like';
+    like.innerHTML = '<svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /> </svg> ' + (Number(m.likes) || 0);
+    const reply = document.createElement('button');
+    reply.type = 'button';
+    reply.className = 'act';
+    reply.dataset.act = 'reply';
+    reply.textContent = 'رد';
+    acts.append(like, reply);
+    if (m.mine) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'act del';
+      del.dataset.act = 'delete';
+      del.textContent = 'حذف';
+      acts.appendChild(del);
+    }
+    wrap.appendChild(acts);
+  }
+  return wrap;
+}
+
+function upsert(m) {
+  const key = String(m.id);
+  const merged = { ...(byId.get(key) || {}), ...m };
+  byId.set(key, merged);
+  const el = build(merged);
+  const old = els.list.querySelector('.msg[data-id="' + key + '"]');
+  if (old) old.replaceWith(el);
+  else { els.list.appendChild(el); scrollDown(true); }
+}
+
+function markDeleted(id) {
+  const key = String(id);
+  if (!byId.has(key)) return;
+  upsert({ id: key, deleted: true, body: '' });
+  for (const [k, v] of [...byId.entries()]) {
+    if (v.replyTo && String(v.replyTo.id) === key) {
+      upsert({ id: k, replyTo: { ...v.replyTo, deleted: true } });
+    }
+  }
+}
+
+function matches(m) {
+  if (m.scope !== scope) return false;
+  if (scope === 'global') return true;
+  const other = m.mine ? (m.with || '') : (m.sender?.username || '');
+  return !!peer && other.toLowerCase() === peer.toLowerCase();
+}
+
+function handle(m) {
+  switch (m.type) {
+    case 'message':
+      if (matches(m)) upsert(m);
+      break;
+    case 'deleted':
+      markDeleted(m.id);
+      break;
+    case 'likes':
+      upsert({ id: String(m.id), likes: m.count });
+      break;
+    case 'like_state':
+      upsert({ id: String(m.id), liked: m.liked });
+      break;
+    case 'error': {
+      const code = m.error || m.code || m.message || '';
+      sys(ERR[code] || ('خطأ: ' + code));
+      break;
+    }
+  }
+}
+
+function connect() {
+  if (!token) return;
+  clearTimeout(retryTimer);
+  setStatus('جارٍ الاتصال…', false);
+  ws = new WebSocket(WS + '?token=' + encodeURIComponent(token));
+  ws.onopen = () => setStatus('متصل', true);
+  ws.onclose = e => {
+    if (e.code === 4401) { setStatus('انتهت الجلسة، سجّل الدخول من جديد', false); return; }
+    setStatus('انقطع الاتصال، إعادة المحاولة…', false);
+    retryTimer = setTimeout(connect, 3000);
+  };
+  ws.onmessage = e => {
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }
+    handle(m);
+  };
+}
+
+async function loadHistory() {
+  els.list.innerHTML = '';
+  byId.clear();
+  const url = scope === 'global'
+    ? API + '/chat/global/history?limit=50'
+    : API + '/chat/direct/' + encodeURIComponent(peer) + '/history?limit=50';
+  try {
+    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) { sys('تعذّر تحميل السجل (' + r.status + ')'); return; }
+    const d = await r.json();
+    const list = (d.messages || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
+    list.forEach(m => { byId.set(String(m.id), m); els.list.appendChild(build(m)); });
+    if (!list.length) sys('لا توجد رسائل بعد');
+    scrollDown(true);
+  } catch {
+    sys('تعذّر الاتصال بالخادم');
+  }
+}
+
+function setReply(m) {
+  replyTo = m.id;
+  els.replyText.textContent = 'الرد على ' + (m.sender?.username || '') + ': ' + (m.body || '');
+  els.replyBar.classList.add('show');
+  els.text.focus();
+}
+function clearReply() {
+  replyTo = null;
+  els.replyBar.classList.remove('show');
+}
+
+function sendMessage() {
+  const body = els.text.value.trim();
+  if (!body) return;
+  if (body.length > 500) { sys(ERR.invalid_body); return; }
+  if (scope === 'direct' && !peer) { sys('افتح محادثة مع لاعب أولاً'); return; }
+  const p = { scope, body };
+  if (scope === 'direct') p.peer = peer;
+  if (replyTo !== null) p.replyTo = replyTo;
+  if (sendWs(p)) {
+    els.text.value = '';
+    clearReply();
+  }
+}
+
+els.form.addEventListener('submit', e => { e.preventDefault(); sendMessage(); });
+els.cancelReply.addEventListener('click', clearReply);
+
+els.list.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const id = b.closest('.msg')?.dataset.id;
+  const m = byId.get(id);
+  if (!m) return;
+  const act = b.dataset.act;
+  if (act === 'reply') setReply(m);
+  else if (act === 'like') sendWs({ type: 'like', id: m.id });
+  else if (act === 'delete' && confirm('حذف هذه الرسالة؟')) sendWs({ type: 'delete', id: m.id });
+});
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    scope = t.dataset.tab;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    els.bar.classList.toggle('show', scope === 'direct');
+    clearReply();
+    if (scope === 'global') loadHistory();
+    else if (peer) loadHistory();
+    else { els.list.innerHTML = ''; sys('اكتب اسم اللاعب واضغط فتح'); }
+  });
+});
+
+els.openDm.addEventListener('click', () => {
+  const v = els.peer.value.trim();
+  if (!v) return;
+  peer = v;
+  loadHistory();
+});
+els.peer.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); els.openDm.click(); }
+});
+
+if (!token) {
+  setStatus('سجّل الدخول أولاً', false);
+  els.text.disabled = true;
+  els.send.disabled = true;
+  sys('لا توجد جلسة دخول. سجّل الدخول ثم أعد فتح الصفحة.');
+} else {
+  connect();
+  loadHistory();
+}
+</script>
+<script src="fc-version.js"></script>
+</body>
+</html>

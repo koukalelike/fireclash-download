@@ -1,0 +1,326 @@
+(function () {
+  'use strict';
+  if (window.FCSettings) return;
+
+  var K_MUTE = 'fc_music_muted';
+  var K_VOL = 'fc_music_volume';
+  var K_EMBER = 'fc_fx_embers';
+  var DEF_VOL = 35;
+  var REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var PHONE = !!(window.matchMedia && matchMedia('(orientation:landscape) and (max-height:520px)').matches);
+  var COLORS = ['#e10600', '#ff2a1f', '#ffd400', '#ffb800'];
+
+  var CSS = `
+#fcSet{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(255,238,220,.9);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s;font-family:Tahoma,"Segoe UI",Arial,sans-serif;direction:rtl;color:#2b1505}
+#fcSet.on{opacity:1;visibility:visible}
+#fcSet .fs-card{position:relative;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;border-radius:24px;background:#fff;border:1px solid #ffe0c8;box-shadow:0 20px 50px rgba(255,90,31,.25);overflow:hidden;transform:translateY(22px);opacity:0;transition:transform .25s ease,opacity .2s ease}
+#fcSet.on .fs-card{transform:none;opacity:1}
+#fcSet .fs-fx{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+.fs-head{position:relative;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#ff4a14 0%,#ff7a1f 55%,#ffb35c 100%)}
+.fs-gear{width:46px;height:46px;flex-shrink:0;border-radius:15px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.fs-tt{flex:1;min-width:0}
+.fs-ttl{font-size:20px;font-weight:950;margin:0}
+.fs-sub{font-size:12px;opacity:.92;margin:2px 0 0;font-weight:700}
+.fs-x{flex-shrink:0;width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.26);color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+.fs-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px;display:grid;gap:12px;align-content:start}
+.fs-col{display:grid;gap:12px;align-content:start;min-width:0}
+.fs-sec{background:#fffaf6;border:1px solid #ffe3cf;border-radius:18px;padding:14px}
+.fs-sec-t{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;margin-bottom:10px}
+.fs-sec-t span{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#ff6a00,#ffa040);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.fs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}
+.fs-lbl b{display:block;font-size:14.5px;font-weight:900}
+.fs-lbl small{display:block;font-size:12px;color:#9a6a3c;font-weight:700;margin-top:2px}
+.fs-switch{position:relative;width:60px;height:32px;border-radius:999px;border:none;background:#f3d9c4;cursor:pointer;transition:background .2s ease;flex-shrink:0;padding:0}
+.fs-switch.on{background:linear-gradient(90deg,#ff4a14,#ffa040)}
+.fs-knob{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s ease}
+.fs-switch.on .fs-knob{transform:translateX(28px)}
+.fs-eq{height:36px;display:flex;align-items:flex-end;justify-content:center;gap:5px;margin:8px 0 4px;opacity:calc(.35 + var(--lvl,.35) * .65)}
+.fs-eq i{display:block;width:8px;height:100%;border-radius:6px;background:linear-gradient(180deg,#ffb35c,#ff4a14);transform-origin:bottom;animation:fsEq 1s ease-in-out infinite alternate}
+.fs-eq.paused i{animation:none;transform:scaleY(.18)}
+@keyframes fsEq{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.fs-val{min-width:54px;text-align:center;padding:5px 10px;border-radius:11px;background:linear-gradient(135deg,#ff6a00,#ffa040);color:#fff;font-weight:900;font-size:14px}
+.fs-range{direction:ltr;-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:999px;margin:10px 0 2px;outline:none;cursor:pointer;background:linear-gradient(90deg,#ff4a14 0,#ff9a1f var(--p,35%),#f3d9c4 var(--p,35%),#f3d9c4 100%)}
+.fs-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #ff6a00;box-shadow:0 3px 8px rgba(255,74,20,.4)}
+.fs-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #ff6a00}
+#fcSet.muted .fs-range{opacity:.45}
+.fs-user{font-size:13px;color:#7a4a1e;font-weight:800;margin:0 0 10px;word-break:break-word}
+.fs-foot{flex-shrink:0;display:flex;gap:10px;padding:12px 14px;border-top:1px solid #ffe3cf;background:#fff}
+.fs-btn{flex:1;min-height:46px;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer;border:none;font-family:inherit}
+.fs-btn:active{transform:scale(.97)}
+.fs-btn.ghost{background:#fff;color:#ff6a00;border:1px solid #ffd2b0}
+.fs-btn.solid{background:linear-gradient(110deg,#ff4a14,#ff8a2e);color:#fff}
+.fs-btn.danger{width:100%;background:#fff;color:#b3123a;border:1px solid #f1b8c4}
+@media (orientation:landscape) and (max-height:520px){
+  #fcSet{padding:8px}
+  #fcSet .fs-card{max-width:760px;border-radius:18px}
+  .fs-head{padding:8px 14px;gap:10px}
+  .fs-gear{width:34px;height:34px;font-size:18px;border-radius:11px}
+  .fs-ttl{font-size:17px}
+  .fs-sub{display:none}
+  .fs-x{width:34px;height:34px}
+  .fs-body{grid-template-columns:1fr 1fr;padding:10px;gap:10px;align-items:start}
+  .fs-col{gap:10px}
+  .fs-sec{padding:10px 12px}
+  .fs-eq{display:none}
+  .fs-foot{padding:8px 12px}
+  .fs-btn{min-height:40px;font-size:14px}
+}
+@media (prefers-reduced-motion: reduce){#fcSet *,#fcSet *::before,#fcSet *::after{animation:none!important;transition:none!important}}
+/* fc-red-set */#fcSet{background:rgba(0,0,0,.92);color:#fff}#fcSet .fs-card{background:#0b0b0d;border:2px solid #e10600;box-shadow:0 0 0 1px rgba(225,6,0,.35),0 0 28px rgba(225,6,0,.55),inset 0 0 30px rgba(225,6,0,.12)}#fcSet .fs-head{background:linear-gradient(110deg,#5a0000,#b30000 55%,#e10600);clip-path:polygon(0 0,100% 0,100% 100%,2.5% 100%)}#fcSet .fs-gear{background:#000;color:#ffd400;box-shadow:inset 0 0 0 2px #ffd400}#fcSet .fs-ttl{color:#fff}#fcSet .fs-sub{color:#ffd9d6;opacity:1}#fcSet .fs-x{background:transparent;border:1px solid #fff;color:#fff}#fcSet .fs-sec{background:#131012;border:1px solid rgba(225,6,0,.45)}#fcSet .fs-sec-t{color:#fff}#fcSet .fs-sec-t span{background:#000;border:1px solid #e10600;color:#ffd400}#fcSet .fs-lbl b{color:#fff}#fcSet .fs-lbl small{color:#b8a58a}#fcSet .fs-switch{background:#2a2426}#fcSet .fs-switch.on{background:linear-gradient(90deg,#e10600,#ffd400)}#fcSet .fs-eq i{background:linear-gradient(180deg,#ffd400,#e10600)}#fcSet .fs-val{background:linear-gradient(110deg,#ffd400,#ffb800);color:#000}#fcSet .fs-range{background:linear-gradient(90deg,#e10600 0,#ffd400 var(--p,35%),#2a2426 var(--p,35%),#2a2426 100%)}#fcSet .fs-range::-webkit-slider-thumb{background:#0b0b0d;border:3px solid #ffd400;box-shadow:0 0 10px rgba(255,212,0,.5)}#fcSet .fs-range::-moz-range-thumb{background:#0b0b0d;border:3px solid #ffd400}#fcSet .fs-user{color:#d9c9a8}#fcSet .fs-foot{background:#0b0b0d;border-top:1px solid rgba(225,6,0,.5)}#fcSet .fs-btn.ghost{background:transparent;color:#ffd400;border:1px solid #ffd400}#fcSet .fs-btn.solid{background:linear-gradient(110deg,#ffd400,#ffb800);color:#000}#fcSet .fs-btn.danger{background:transparent;color:#ff3b30;border:1px solid #e10600}
+`;
+
+  var root, card, canvas, ctx, sw, swTxt, range, valTxt, eq, swEm, emTxt, userTxt;
+  var isOpen = false, rafId = 0, W = 0, H = 0, dpr = 1;
+  var particles = [];
+
+  function getMuted() { return localStorage.getItem(K_MUTE) === '1'; }
+  function getVol() {
+    var v = parseInt(localStorage.getItem(K_VOL), 10);
+    return isNaN(v) ? DEF_VOL : Math.max(0, Math.min(100, v));
+  }
+  function getEmbers() { return localStorage.getItem(K_EMBER) !== '0'; }
+
+  function saveMusic(muted, vol) {
+    localStorage.setItem(K_MUTE, muted ? '1' : '0');
+    localStorage.setItem(K_VOL, String(vol));
+    window.dispatchEvent(new CustomEvent('fc:music-settings', { detail: { muted: muted, volume: vol } }));
+  }
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pickColor() { return COLORS[(Math.random() * COLORS.length) | 0]; }
+
+  function spawn(x, y, n, speed, up) {
+    if (PHONE || REDUCE) return;
+    for (var i = 0; i < n; i++) {
+      if (particles.length > 120) particles.shift();
+      var a = rnd(0, Math.PI * 2), s = rnd(speed * 0.4, speed);
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - (up ? 2 : 0),
+        g: 0.16, r: rnd(1.6, 3.8), life: 1, d: rnd(0.014, 0.026),
+        b: true, c: pickColor()
+      });
+    }
+  }
+
+  function loop() {
+    if (!isOpen || !particles.length) { rafId = 0; if (ctx) ctx.clearRect(0, 0, W, H); return; }
+    ctx.clearRect(0, 0, W, H);
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.vy += p.g;
+      p.vx *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.b && p.y > H) { p.y = H; p.vy *= -0.45; }
+      p.life -= p.d;
+      if (p.life <= 0 || p.x < -30 || p.x > W + 30 || p.y < -30) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function kick() { if (isOpen && !rafId && particles.length) rafId = requestAnimationFrame(loop); }
+
+  function resize() {
+    if (!card || !canvas) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = card.offsetWidth;
+    H = card.offsetHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function center(el) {
+    var a = el.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { x: a.left - c.left + a.width / 2, y: a.top - c.top + a.height / 2 };
+  }
+
+  function sync() {
+    var m = getMuted(), v = getVol(), em = getEmbers();
+    sw.classList.toggle('on', !m);
+    sw.setAttribute('aria-checked', String(!m));
+    swTxt.textContent = m ? 'مكتومة' : 'مشغّلة';
+    range.value = v;
+    range.style.setProperty('--p', v + '%');
+    valTxt.textContent = v + '%';
+    eq.classList.toggle('paused', m || v === 0);
+    eq.style.setProperty('--lvl', m ? '0' : (v / 100).toFixed(2));
+    root.classList.toggle('muted', m);
+    swEm.classList.toggle('on', em);
+    swEm.setAttribute('aria-checked', String(em));
+    emTxt.textContent = em ? 'مفعّلة' : 'متوقفة';
+    var name = '';
+    try {
+      var u = JSON.parse(localStorage.getItem('fireclash_user') || 'null');
+      if (u) name = u.username || u.displayName || u.display_name || '';
+    } catch (e) {}
+    userTxt.textContent = name ? ('مسجّل الدخول باسم: ' + name) : 'حسابك الحالي';
+  }
+
+  function onSwitch() {
+    var m = !getMuted();
+    var vol = getVol();
+    if (!m && vol === 0) vol = DEF_VOL;
+    saveMusic(m, vol);
+    sync();
+  }
+
+  function onRange() {
+    var v = Number(range.value);
+    saveMusic(v === 0 ? getMuted() : false, v);
+    sync();
+  }
+
+  function onEmber() {
+    localStorage.setItem(K_EMBER, getEmbers() ? '0' : '1');
+    if (!getEmbers()) particles.length = 0;
+    sync();
+    var p = center(swEm);
+    spawn(p.x, p.y, 14, 5, true);
+    kick();
+  }
+
+  function onReset() {
+    saveMusic(false, DEF_VOL);
+    localStorage.setItem(K_EMBER, '1');
+    sync();
+  }
+
+  function onLogout() {
+    if (!window.confirm('هل تريد تسجيل الخروج من حسابك؟')) return;
+    try {
+      localStorage.removeItem('fireclash_access_token');
+      localStorage.removeItem('fireclash_user');
+    } catch (e) {}
+    window.location.href = 'index.html';
+  }
+
+  function open() {
+    if (!root) build();
+    sync();
+    isOpen = true;
+    root.classList.add('on');
+    resize();
+    var p = center(root.querySelector('.fs-gear'));
+    spawn(p.x, p.y, 20, 6, true);
+    kick();
+  }
+
+  function close() {
+    if (!root) return;
+    isOpen = false;
+    root.classList.remove('on');
+  }
+
+  function build() {
+    var st = document.createElement('style');
+    st.id = 'fcSetStyle';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+
+    root = document.createElement('div');
+    root.id = 'fcSet';
+    root.innerHTML = `
+      <div class="fs-card" role="dialog" aria-modal="true" aria-label="الإعدادات">
+        <div class="fs-head">
+          <div class="fs-gear"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          <div class="fs-tt">
+            <h2 class="fs-ttl">الإعدادات</h2>
+            <p class="fs-sub">تحكّم في تجربتك داخل FIRECLASH</p>
+          </div>
+          <button class="fs-x" type="button" aria-label="إغلاق"><svg style="vertical-align:-.15em" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+        </div>
+        <div class="fs-body">
+          <div class="fs-col">
+            <div class="fs-sec">
+              <div class="fs-sec-t"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>الصوت والموسيقى</div>
+              <div class="fs-row">
+                <div class="fs-lbl"><b>الموسيقى</b><small id="fsSwTxt"></small></div>
+                <button class="fs-switch" type="button" role="switch" id="fsSw" aria-label="كتم الموسيقى"><span class="fs-knob"></span></button>
+              </div>
+              <div class="fs-eq" id="fsEq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="fs-row">
+                <div class="fs-lbl"><b>مستوى الصوت</b><small>اسحب لضبط الصوت</small></div>
+                <span class="fs-val" id="fsVal">35%</span>
+              </div>
+              <input class="fs-range" id="fsRange" type="range" min="0" max="100" step="1" aria-label="مستوى الصوت">
+            </div>
+          </div>
+          <div class="fs-col">
+            <div class="fs-sec">
+              <div class="fs-sec-t"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>التأثيرات</div>
+              <div class="fs-row">
+                <div class="fs-lbl"><b>جزيئات الجمر</b><small id="fsEmTxt"></small></div>
+                <button class="fs-switch" type="button" role="switch" id="fsEm" aria-label="جزيئات الجمر"><span class="fs-knob"></span></button>
+              </div>
+            </div>
+            <div class="fs-sec">
+              <div class="fs-sec-t"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>الحساب</div>
+              <p class="fs-user" id="fsUser"></p>
+              <button class="fs-btn danger" type="button" id="fsLogout">تسجيل الخروج</button>
+            </div>
+          </div>
+        </div>
+        <div class="fs-foot">
+          <button class="fs-btn ghost" type="button" id="fsReset">إعادة الضبط</button>
+          <button class="fs-btn solid" type="button" id="fsDone">تم</button>
+        </div>
+        <canvas class="fs-fx"></canvas>
+      </div>`;
+    document.body.appendChild(root);
+
+    card = root.querySelector('.fs-card');
+    canvas = root.querySelector('.fs-fx');
+    ctx = canvas.getContext('2d');
+    sw = root.querySelector('#fsSw');
+    swTxt = root.querySelector('#fsSwTxt');
+    range = root.querySelector('#fsRange');
+    valTxt = root.querySelector('#fsVal');
+    eq = root.querySelector('#fsEq');
+    swEm = root.querySelector('#fsEm');
+    emTxt = root.querySelector('#fsEmTxt');
+    userTxt = root.querySelector('#fsUser');
+
+    var bars = eq.querySelectorAll('i');
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].style.animationDuration = rnd(0.6, 1.3).toFixed(2) + 's';
+      bars[i].style.animationDelay = (-rnd(0, 1.2)).toFixed(2) + 's';
+    }
+
+    root.addEventListener('click', function (e) { if (e.target === root) close(); });
+    root.querySelector('.fs-x').addEventListener('click', close);
+    root.querySelector('#fsDone').addEventListener('click', close);
+    root.querySelector('#fsReset').addEventListener('click', onReset);
+    root.querySelector('#fsLogout').addEventListener('click', onLogout);
+    sw.addEventListener('click', onSwitch);
+    swEm.addEventListener('click', onEmber);
+    range.addEventListener('input', onRange);
+    document.addEventListener('keydown', function (e) {
+      if (isOpen && e.key === 'Escape') close();
+    });
+    window.addEventListener('resize', resize);
+  }
+
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#settingsButton,[data-open-settings]') : null;
+      if (!t) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      open();
+    }, true);
+  }
+
+  window.FCSettings = { open: open, close: close };
+  bind();
+})();
