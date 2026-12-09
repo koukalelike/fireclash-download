@@ -1,0 +1,139 @@
+(function () {
+  "use strict";
+  var BASE = "https://raw.githubusercontent.com/koukalelike/fireclash-download/main/";
+  var MANI = BASE + "manifest.json";
+  var K_BASE = "fc_ota_base", K_CUR = "fc_ota_cur", K_HAVE = "fc_ota_have";
+  var T_READY = "جارٍ تجهيز ساحة التحدي...";
+  var T_DL = "جارٍ تنزيل موارد اللعبة...";
+  var cap = window.Capacitor, U = null, ready = null;
+  try { if (cap && cap.isNativePlatform && cap.isNativePlatform()) U = (cap.registerPlugin ? cap.registerPlugin("CapacitorUpdater") : (cap.Plugins && cap.Plugins.CapacitorUpdater)) || null; } catch (e) { U = null; }
+  function ls(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function getJson(url, ms) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms);
+    return fetch(url, { cache: "no-store", signal: c.signal }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function key(e) { return e.file_name + "|" + e.file_hash; }
+  function hashOf(k) { return k.slice(k.lastIndexOf("|") + 1); }
+  function ents(m) {
+    var a = m && Array.isArray(m.files) ? m.files : [];
+    return a.filter(function (e) {
+      return e && typeof e.file_name === "string" && /^[0-9a-f]{64}$/i.test(e.file_hash) && typeof e.download_url === "string" && e.download_url.indexOf("https://") === 0 && typeof e.file_size === "number" && e.file_size >= 0;
+    });
+  }
+  function check() {
+    if (!U) return Promise.resolve(null);
+    return U.current().then(function (c) {
+      var cur = c && c.bundle ? c.bundle : null;
+      var builtin = !cur || !cur.id || cur.id === "builtin";
+      var baseP = builtin
+        ? getJson("fc-base.json", 4000).then(function (m) { var l = ents(m).map(key); if (l.length) sv(K_BASE, l); return l.length ? l : ls(K_BASE); }, function () { return ls(K_BASE); })
+        : Promise.resolve(ls(K_BASE));
+      return Promise.all([getJson(MANI, 7000), baseP]).then(function (r) {
+        var m = r[0], base = r[1], list = ents(m);
+        if (!base || !base.length || !list.length || typeof m.version !== "string") return null;
+        var saved = ls(K_CUR), running = base;
+        if (!builtin && saved && saved.id === cur.id && Array.isArray(saved.entries)) running = saved.entries;
+        var rs = {}; running.forEach(function (k) { rs[k] = 1; });
+        var need = list.filter(function (e) { return !rs[key(e)]; });
+        if (!need.length) return null;
+        var hv = {}; base.forEach(function (k) { hv[hashOf(k)] = 1; });
+        (ls(K_HAVE) || []).forEach(function (h) { hv[h] = 1; });
+        var seen = {}, bytes = 0;
+        need.forEach(function (e) { if (!hv[e.file_hash] && !seen[e.file_hash]) { seen[e.file_hash] = 1; bytes += e.file_size; } });
+        return { ents: list, need: need, bytes: bytes, mandatory: m.mandatory === true, version: m.version, build: m.build };
+      });
+    });
+  }
+  function css() {
+    if (document.getElementById("fcOtaCss")) return;
+    var s = document.createElement("style"); s.id = "fcOtaCss";
+    s.textContent = "#fcOtaModal{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);direction:rtl}#fcOtaBox{width:min(88vw,400px);box-sizing:border-box;padding:22px 20px;border-radius:16px;text-align:center;color:#fff;background:linear-gradient(180deg,#1c1c1f,#0b0b0d);border:1px solid #e10600;box-shadow:0 0 28px rgba(225,6,0,.35)}.fcOtaT{font-size:20px;font-weight:bold;color:#ffd400;margin-bottom:10px}.fcOtaM{font-size:15px;line-height:1.7;margin-bottom:8px}.fcOtaS{font-size:14px;color:#ffd400;margin-bottom:14px}.fcOtaB{margin:6px;padding:11px 28px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;border:1px solid #e10600}.fcOtaB.m{background:#e10600;color:#fff}.fcOtaB.s{background:transparent;color:#fff}";
+    document.head.appendChild(s);
+  }
+  function dialog(title, msg, sub, btns) {
+    return new Promise(function (res) {
+      css();
+      var w = document.createElement("div"); w.id = "fcOtaModal";
+      var b = document.createElement("div"); b.id = "fcOtaBox";
+      [["fcOtaT", title], ["fcOtaM", msg], ["fcOtaS", sub]].forEach(function (x) {
+        if (!x[1]) return;
+        var d = document.createElement("div"); d.className = x[0]; d.textContent = x[1]; b.appendChild(d);
+      });
+      btns.forEach(function (x, i) {
+        var k = document.createElement("button"); k.type = "button"; k.className = "fcOtaB " + (x.main ? "m" : "s"); k.textContent = x.t;
+        k.onclick = function () { if (w.parentNode) w.parentNode.removeChild(w); res(i); };
+        b.appendChild(k);
+      });
+      w.appendChild(b); document.body.appendChild(w);
+    });
+  }
+  function setTitle(t) { var e = document.querySelector("#loadingScreen .loading-title"); if (e) e.textContent = t; }
+  function setBar(p, txt) { var f = document.getElementById("progressFill"), n = document.getElementById("progressNumber"); if (f) f.style.width = p + "%"; if (n) n.textContent = txt; }
+  function fmt(b, unit) { return unit === "KB" ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB"; }
+  function download(p, unit) {
+    var total = p.bytes, got = 0, shown = 0, lh = null;
+    var req = p.ents.map(function (e) { return { file_name: e.file_name, file_hash: e.file_hash, download_url: e.download_url }; });
+    function paint(done) {
+      if (p.bytes <= 0) return;
+      if (got > shown) shown = got;
+      if (shown > total) total = shown;
+      var pct = done ? 100 : Math.min(99, Math.floor(shown * 100 / total));
+      if (done) shown = total;
+      setBar(pct, fmt(shown, unit) + " / " + fmt(total, unit) + "  -  " + pct + "%");
+    }
+    try { U.addListener("download", function (ev) { if (ev && ev.percent >= 1000) { got = ev.percent - 1000; paint(false); } }).then(function (x) { lh = x; }); } catch (e) {}
+    function attempt(n) {
+      return U.download({ url: MANI, version: p.version, manifest: req }).catch(function (e) {
+        if (n >= 2) throw e;
+        return sleep(2500).then(function () { got = 0; return attempt(n + 1); });
+      });
+    }
+    function loop() {
+      return attempt(0).catch(function () {
+        var b = [{ t: "إعادة المحاولة", main: true }];
+        if (!p.mandatory) b.push({ t: "متابعة", main: false });
+        return dialog("تعذر تنزيل الموارد", "تحقق من اتصال الإنترنت ثم أعد المحاولة", "", b).then(function (i) { return i === 0 ? loop() : null; });
+      });
+    }
+    return loop().then(function (bun) {
+      if (lh && lh.remove) lh.remove();
+      if (!bun || !bun.id) return false;
+      paint(true); setTitle(T_READY);
+      var hv = ls(K_HAVE) || [];
+      p.need.forEach(function (e) { if (hv.indexOf(e.file_hash) < 0) hv.push(e.file_hash); });
+      sv(K_HAVE, hv);
+      sv(K_CUR, { id: bun.id, build: p.build, entries: p.ents.map(key) });
+      return U.set({ id: bun.id }).then(function () { return sleep(8000); }, function () { return false; });
+    });
+  }
+  function flow(p) {
+    var unit = p.bytes < 1048576 ? "KB" : "MB";
+    if (p.bytes <= 0) { setTitle(T_READY); return download(p, unit); }
+    var btns = p.mandatory ? [{ t: "موافق", main: true }] : [{ t: "موافق", main: true }, { t: "لاحقاً", main: false }];
+    return dialog("موارد جديدة متاحة", "هناك موارد يجب تنزيلها لتجهيز اللعبة", "الحجم الإجمالي: " + fmt(p.bytes, unit), btns).then(function (i) {
+      if (i !== 0) return false;
+      setTitle(T_DL); setBar(0, fmt(0, unit) + " / " + fmt(p.bytes, unit) + "  -  0%");
+      return download(p, unit);
+    });
+  }
+  function run() {
+    return Promise.race([ready || Promise.resolve(null), sleep(9000).then(function () { return null; })]).then(function (p) { return p ? flow(p) : null; }).then(function () { setTitle(T_READY); setBar(0, "0%"); }, function () { setTitle(T_READY); });
+  }
+  function boot() {
+    if (!U) return;
+    U.notifyAppReady().then(function () { return Promise.all([U.list(), U.current()]); }).then(function (r) {
+      var id = r[1] && r[1].bundle ? r[1].bundle.id : "";
+      ((r[0] && r[0].bundles) || []).forEach(function (b) {
+        if (b.id !== id && b.id !== "builtin" && (b.status === "success" || b.status === "error")) U.delete({ id: b.id }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+  ready = check().catch(function () { return null; });
+  boot();
+  window.FCOta = { run: run };
+})();
